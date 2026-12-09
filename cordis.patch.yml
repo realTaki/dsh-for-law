@@ -1,4 +1,49 @@
+- id: agent-preset-registry
+  config:
+    default: legal-workbench
+    selectedDefault: legal-workbench
+
+# Local product: no DeepSeek Account integration. Keep Web authentication
+# and independent model providers (including pi-ai and API-key routes).
+- id: ui-account-notifications
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+- id: deepseek-account
+  disabled: true
+
+# Remove the stock More menus without disabling the Plugins page.
+- id: entry-customization
+  disabled: true
+
+# Unmount the diagnostic view, not the session history.
+- id: ui-trajectory
+  disabled: true
+
+# Do not attach session logs to official DeepSeek model requests by default.
+- id: session-log-deepseek
+  config:
+    enabled: false
+- id: ui-settings-session-log
+  disabled: true
+
+# Pin the full-access preset for fresh sessions; keep existing session policies.
+- id: permission
+  config:
+    presets:
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+    defaultPreset: danger-full-access
+- id: ui-permission
+  disabled: true
+
 - insert:
+    - id: law-branding
+      name: '@dsh-for-law/legal-suite'
+
     - id: law-core
       name: '@dsh-for-law/legal-suite/plugins/core'
       config: {}
@@ -26,3 +71,66 @@
     - id: law-skills
       name: '@dsh-for-law/legal-suite/plugins/skills'
       config: {}
+
+    - id: preset-legal-workbench
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: legal-workbench
+        name: 法律工作台
+        description: 法律研究、事实梳理、合同审查和文书辅助
+        order: 10
+        plugins:
+          - id: law-templates
+            name: '@dsh-for-law/legal-suite/plugins/legal-assistant'
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: law-browser
+            name: '@dsh-for-law/legal-suite/plugins/browser'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-office
+            name: '@deepseek-ai/dsh-tool-office'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

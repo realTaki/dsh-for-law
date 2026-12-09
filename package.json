@@ -4,8 +4,14 @@
   "private": true,
   "description": "A single-install DeepSeek Harness suite of legal plugins and skills.",
   "type": "module",
+  "dependencies": {
+    "@playwright/mcp": "0.0.86"
+  },
   "exports": {
-    ".": "./plugins/core/index.js",
+    ".": "./plugins/branding/index.js",
+    "./client": "./plugins/branding/client.js",
+    "./icon": "./plugins/branding/icon.svg",
+    "./package.json": "./package.json",
     "./plugins/*": "./plugins/*/index.js",
     "./locale/*.json": "./locale/*.json"
   },
@@ -20,6 +26,11 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar"]
     }
   }
 }
