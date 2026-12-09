@@ -27,5 +27,6 @@ export async function apply(ctx) {
       : process.argv[1];
   const fromHarness = createRequire(anchor);
   const mcp = await import(pathToFileURL(fromHarness.resolve('@deepseek-ai/dsh-mcp-client')).href);
-  return ctx.plugin(mcp, browserServerConfig());
+  // Wait for the child to activate, but do not return its Fiber as an effect.
+  await ctx.plugin(mcp, browserServerConfig());
 }

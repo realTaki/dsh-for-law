@@ -60,16 +60,8 @@
       name: '@dsh-for-law/legal-suite/plugins/documents'
       config: {}
 
-    - id: law-contracts
-      name: '@dsh-for-law/legal-suite/plugins/contracts'
-      config: {}
-
     - id: law-deadlines
       name: '@dsh-for-law/legal-suite/plugins/deadlines'
-      config: {}
-
-    - id: law-skills
-      name: '@dsh-for-law/legal-suite/plugins/skills'
       config: {}
 
     - id: preset-legal-workbench
@@ -96,6 +88,10 @@
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
               sampleOverCapGlobResults: false
+          - id: law-skills
+            name: '@dsh-for-law/legal-suite/plugins/skills'
+          - id: law-contracts
+            name: '@dsh-for-law/legal-suite/plugins/contracts'
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
           - id: tool-skill
