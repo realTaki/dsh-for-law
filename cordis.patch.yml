@@ -40,6 +40,10 @@
 - id: ui-permission
   disabled: true
 
+# Remove the interactive terminal from the right sidebar, not the Agent's tools.
+- id: ui-sidebar-terminal
+  disabled: true
+
 - insert:
     - id: law-branding
       name: '@dsh-for-law/legal-suite'
