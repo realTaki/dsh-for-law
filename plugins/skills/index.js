@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 export const name = 'law-skills';
 export const inject = ['skills'];
 
-const bundledSkills = ['law-contract-version-review'];
+const bundledSkills = ['law-contract-version-review', 'cn-document-drafting'];
 
 export function apply(ctx) {
   for (const name of bundledSkills) {

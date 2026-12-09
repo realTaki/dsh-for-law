@@ -81,7 +81,9 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 
 [法律助手模板](plugins/legal-assistant/templates/) 随包分发，由预设内的 `law-templates` 插件注册到 DSH 系统提示词。身份替换当前会话的默认身份，行为规则、工作区指引、工具说明和用户画像作为独立提示词区段追加。模板不需要 Alpha 账号，不会向项目写入 `AGENTS.md`、覆盖用户已有指令、保存用户画像，或自动接入第三方渠道和数据库。实际使用项目时，DSH 仍按正常规则加载该项目自己的工作区指令。
 
-法律预设挂载 DSH 自带的结构化提问、网页搜索/抓取、文件、技能和 Office 工具；模型与网页提供方沿用所在 profile 的设置。其余法律业务插件仍是骨架，技能正文尚未编写。
+法律预设挂载 DSH 自带的结构化提问、网页搜索/抓取、文件、技能和 Office 工具；模型与网页提供方沿用所在 profile 的设置。
+
+[中国法律文书起草技能](skills/cn-document-drafting/SKILL.md)提供[普通文书与要素式文书索引](skills/cn-document-drafting/CATALOG.md)和[通用起草与复核流程](skills/cn-document-drafting/workflow/COMMON.md)。[软件著作权登记材料指南](skills/cn-document-drafting/documents/ordinary/ip-registration/software-copyright/GUIDE.md)覆盖源程序文档、说明书、界面截图和申请表字段草稿。随技能提供本地源程序脚本：先清点并锁定收录计划，确认后再生成 DOCX，读回复核源码、分页标记和页眉结构。脚本不验证 Word 实际分页，不依赖软著工坊插件；技能不调用外部文书服务，也不提供官方表式。
 
 ## 合同版本对比审查（试用、未完成）
 
