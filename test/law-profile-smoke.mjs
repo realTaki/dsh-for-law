@@ -1,20 +1,62 @@
 // Test-only Host overlay. Never mount in the distributable patch.
 // In a disposable profile, set LAW_POLICY_SMOKE_DOCX to the absolute path of
 // a synthetic DOCX with '迟到一次扣减绩效。' as its sole body paragraph.
+// Its directory must also be disposable; the smoke writes a temporary report there.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { mkdtemp, open, readFile, realpath, rmdir, unlink } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
 export const name = 'law-profile-smoke';
 export const inject = ['agentPresets', 'systemPrompt', 'skills', 'tools', 'permissionPresets', 'agents'];
 
+async function checkNativePresentation(ctx, session, cwd, run, markdown) {
+  const dir = await mkdtemp(join(cwd, 'law-present-smoke-'));
+  const reportPath = join(dir, 'policy-review.md');
+  try {
+    // Own this file before scheduling it for cleanup; never overwrite anything.
+    const file = await open(reportPath, 'wx', 0o600);
+    try {
+      try { await file.writeFile(markdown, 'utf8'); } finally { await file.close(); }
+      assert.equal(await readFile(reportPath, 'utf8'), markdown);
+
+      // This post-commit feed carries the native tool's declaration, not just its result text.
+      const declarations = [];
+      const stopWatching = ctx.on('session/event', (owner, event) => {
+        if (owner.id === session.id && event.type === 'deliverables/presented') declarations.push(event.data);
+      });
+      try {
+        const description = '合成制度审查报告（仅用于集成测试）';
+        const { callId, result } = await run(4, 'present', { files: [{ path: relative(cwd, reportPath), description }] });
+        assert.equal(result.isError, false, JSON.stringify(result));
+        const files = [{ path: await realpath(reportPath), description }];
+        assert.deepEqual(result.value, { turn: 1, files });
+        assert.deepEqual(declarations, [{ turn: 1, callId, files }]);
+
+        const missingPath = relative(cwd, join(dir, 'missing.md'));
+        const { result: missing } = await run(5, 'present', { files: [{ path: missingPath }] });
+        assert.equal(missing.isError, true, JSON.stringify(missing));
+        assert.equal(missing.error.info?.code, 'FS_NOT_FOUND', JSON.stringify(missing));
+        assert.equal(declarations.length, 1, 'A failed present call must not record a declaration');
+      } finally {
+        stopWatching();
+      }
+    } finally {
+      await unlink(reportPath);
+    }
+  } finally {
+    await rmdir(dir); // Nonrecursive: do not delete anything unexpectedly left in the directory.
+  }
+}
+
 async function checkPolicyExecution(ctx, signal, fixturePath) {
   assert(isAbsolute(fixturePath), 'LAW_POLICY_SMOKE_DOCX must be absolute');
   const path = basename(fixturePath);
+  const cwd = await realpath(dirname(fixturePath));
   const scope = 'legal-workbench';
   const { agent, dispose } = await ctx.agents.create({
-    sessionId: randomUUID(), meta: { cwd: dirname(fixturePath), agentPreset: scope }, signal,
+    sessionId: randomUUID(), meta: { cwd, agentPreset: scope }, signal,
     setup: async agentCtx => { await ctx.agentPresets.mount(agentCtx, scope); },
   });
   try {
@@ -22,12 +64,16 @@ async function checkPolicyExecution(ctx, signal, fixturePath) {
     async function run(step, name, args) {
       agent.session.append('step/start', { turn: 1, step });
       const call = { type: 'tool-call', id: `policy-smoke-${step}`, name, arguments: JSON.stringify(args) };
-      const { results: [{ result }] } = await ctx.tools.execute({ calls: [call], agent, signal, log: { turn: 1, step } });
+      const { results: [outcome] } = await ctx.tools.execute({ calls: [call], agent, signal, log: { turn: 1, step } });
       agent.session.append('step/end', { turn: 1, step });
+      return outcome;
+    }
+    async function runPolicy(step, name, args) {
+      const { result } = await run(step, name, args);
       assert.equal(result.isError, false, JSON.stringify(result));
       return JSON.parse(result.content[0].text);
     }
-    const page = await run(1, 'policy_review_read', { path });
+    const page = await runPolicy(1, 'policy_review_read', { path });
     assert.equal(page.status, 'ok', page.message);
     assert.deepEqual(page.blocks, [{ id: 1, location: '正文段 1', text: '迟到一次扣减绩效。' }]);
     const finding = {
@@ -39,15 +85,26 @@ async function checkPolicyExecution(ctx, signal, fixturePath) {
       path, snapshot: page.snapshot, reviewedThrough: 1, scopeNote: '合成材料；仅用于集成测试。',
       findings: [finding], missingMaterials: [],
     };
-    const report = await run(2, 'policy_review_report', draft);
+    const report = await runPolicy(2, 'policy_review_report', draft);
     assert.equal(report.status, 'ok', report.message);
     assert.equal(report.coverage, 'extracted_text_only');
     assert.deepEqual(report.verifiedLocations, [[{ blockId: 1, location: '正文段 1' }]]);
-    const rejected = await run(3, 'policy_review_report', {
+    const rejected = await runPolicy(3, 'policy_review_report', {
       ...draft, findings: [{ ...finding, anchors: [{ blockId: 1, quote: '原文不存在' }] }],
     });
     assert.equal(rejected.status, 'error');
     assert.equal(rejected.code, 'anchor_mismatch');
+
+    // Compose the deliverable from the accepted draft; the policy tool only validates anchors.
+    const markdown = [
+      '# 合成制度审查报告', '', draft.scopeNote, '',
+      `- ${report.verifiedLocations[0][0].location}：「${finding.anchors[0].quote}」`,
+      `- 风险：${finding.reason}`,
+      `- 建议：${finding.suggestion}`,
+      `- 依据待核：${finding.basis}`, '',
+    ].join('\n');
+    await checkNativePresentation(ctx, agent.session, cwd, run, markdown);
+    agent.session.append('turn/end', { turn: 1, reason: { kind: 'completed' } });
   } finally {
     await dispose();
   }
