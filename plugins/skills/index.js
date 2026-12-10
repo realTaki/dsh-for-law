@@ -5,9 +5,15 @@ export const name = 'law-skills';
 export const inject = ['skills'];
 
 const bundledSkills = [
+  'law-data-sources',
   'law-consultation',
   'law-family-consultation',
+  'law-similar-case-analysis',
   'law-contract-version-review',
+  'law-contract-review',
+  'law-template-review',
+  'law-supplemental-agreement-review',
+  'law-policy-review',
   'law-legal-opinion',
   'cn-document-drafting',
   'law-research',

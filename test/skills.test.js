@@ -17,16 +17,16 @@ function checkDefinition(name) {
   return skill;
 }
 
-test('registers consultation, research, legal opinion and existing drafting/review skills', () => {
+test('registers ten product skills, family consultation and shared research', () => {
   assert.deepEqual(definitions.map(skill => skill.name), [
-    'law-consultation',
-    'law-family-consultation',
-    'law-contract-version-review',
-    'law-legal-opinion',
-    'cn-document-drafting',
-    'law-research',
+    'law-data-sources', 'law-consultation', 'law-family-consultation', 'law-similar-case-analysis',
+    'law-contract-version-review', 'law-contract-review', 'law-template-review',
+    'law-supplemental-agreement-review', 'law-policy-review', 'law-legal-opinion',
+    'cn-document-drafting', 'law-research',
   ]);
   for (const { name } of definitions) checkDefinition(name);
+  assert.match(checkDefinition('law-data-sources').content, /不在对话中索取密钥/);
+  assert.match(checkDefinition('law-similar-case-analysis').content, /`law-research`/);
   const skill = checkDefinition('law-contract-version-review');
   assert.match(skill.content, /未完成（试用）/);
   assert.match(skill.content, /`law_lookup`/);

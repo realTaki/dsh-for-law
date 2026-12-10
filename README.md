@@ -19,10 +19,16 @@ dsh-for-law/
 │   ├── deadlines/index.js
 │   └── skills/index.js          # 把 skills/ 注册到 ctx.skills 的引导插件
 ├── skills/                      # 随包分发，不依赖使用者 repo 的 .agents/skills
-│   ├── law-intake/
+│   ├── law-research/
 │   │   ├── SKILL.md
-│   │   └── references/
-│   └── ...
+│   │   └── workflows/
+│   ├── cn-document-drafting/
+│   │   ├── SKILL.md
+│   │   ├── CATALOG.md
+│   │   ├── RESOURCE-LAYOUT.md
+│   │   └── workflow/COMMON.md
+│   └── law-contract-version-review/
+│       └── SKILL.md
 ├── docs/                        # 架构、安装、隐私文档
 └── .local/                      # 本机运行数据，默认不提交、不打包
     └── cases/

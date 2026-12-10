@@ -66,7 +66,10 @@ async function check(ctx, signal) {
         assert.match(research.content, /默认不启用商业数据库/);
         assert.ok(research.content.includes('(references/data-sources.md)'));
       }
-      for (const name of ['law-consultation', 'law-family-consultation', 'law-legal-opinion']) {
+      for (const name of [
+        'law-data-sources', 'law-consultation', 'law-family-consultation', 'law-similar-case-analysis', 'law-contract-review',
+        'law-template-review', 'law-supplemental-agreement-review', 'law-policy-review', 'law-legal-opinion',
+      ]) {
         assert.equal(Boolean(await ctx.skills.get(name, { scope: scope.key })), isLegal, name);
       }
       const drafting = await ctx.skills.get('cn-document-drafting', { scope: scope.key });
