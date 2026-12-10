@@ -161,14 +161,14 @@
 | --- | --- | --- |
 | 离婚纠纷起诉状 | [离婚纠纷起诉状指南](documents/structured/civil-complaints/divorce/GUIDE.md) | [离婚纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/divorce/TEMPLATE.md) |
 | 买卖合同纠纷起诉状 | [买卖合同纠纷起诉状指南](documents/structured/civil-complaints/sales-contract/GUIDE.md) | [买卖合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/sales-contract/TEMPLATE.md) |
-| 房屋买卖合同纠纷起诉状 | | [房屋买卖合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/housing-sale/TEMPLATE.md) |
+| 房屋买卖合同纠纷起诉状 | [房屋买卖合同纠纷起诉状指南](documents/structured/civil-complaints/housing-sale/GUIDE.md) | [房屋买卖合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/housing-sale/TEMPLATE.md) |
 | 金融借款合同纠纷起诉状 | [金融借款合同纠纷起诉状指南](documents/structured/civil-complaints/financial-loan/GUIDE.md) | [金融借款合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/financial-loan/TEMPLATE.md) |
 | 民间借贷纠纷起诉状 | [民间借贷纠纷起诉状指南](documents/structured/civil-complaints/private-lending/GUIDE.md) | [民间借贷纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/private-lending/TEMPLATE.md) |
-| 信用卡纠纷起诉状 | | [信用卡纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/credit-card/TEMPLATE.md) |
+| 信用卡纠纷起诉状 | [信用卡纠纷起诉状指南](documents/structured/civil-complaints/credit-card/GUIDE.md) | [信用卡纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/credit-card/TEMPLATE.md) |
 | 房屋租赁合同纠纷起诉状 | [房屋租赁合同纠纷起诉状指南](documents/structured/civil-complaints/housing-lease/GUIDE.md) | [房屋租赁合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/housing-lease/TEMPLATE.md) |
-| 融资租赁合同纠纷起诉状 | | [融资租赁合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/financial-leasing/TEMPLATE.md) |
+| 融资租赁合同纠纷起诉状 | [融资租赁合同纠纷起诉状指南](documents/structured/civil-complaints/financial-leasing/GUIDE.md) | [融资租赁合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/financial-leasing/TEMPLATE.md) |
 | 建设工程合同纠纷起诉状 | [建设工程合同纠纷起诉状指南](documents/structured/civil-complaints/construction-contract/GUIDE.md) | [建设工程合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/construction-contract/TEMPLATE.md) |
-| 物业服务合同纠纷起诉状 | | [物业服务合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/property-service/TEMPLATE.md) |
+| 物业服务合同纠纷起诉状 | [物业服务合同纠纷起诉状指南](documents/structured/civil-complaints/property-service/GUIDE.md) | [物业服务合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/property-service/TEMPLATE.md) |
 
 ### 劳动、交通类起诉状（2 项）
 
@@ -181,8 +181,8 @@
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 机动车交通事故责任纠纷民事答辩状 | | [交通事故纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/traffic-accident/TEMPLATE.md) |
-| 劳动争议纠纷民事答辩状 | | [劳动争议纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/labor-dispute/TEMPLATE.md) |
-| 民间借贷纠纷民事答辩状 | | [民间借贷纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/private-lending/TEMPLATE.md) |
-| 买卖合同纠纷民事答辩状 | | [买卖合同纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/sales-contract/TEMPLATE.md) |
-| 离婚纠纷民事答辩状 | | [离婚纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/divorce/TEMPLATE.md) |
+| 机动车交通事故责任纠纷民事答辩状 | [交通事故纠纷答辩状指南](documents/structured/civil-defenses/traffic-accident/GUIDE.md) | [交通事故纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/traffic-accident/TEMPLATE.md) |
+| 劳动争议纠纷民事答辩状 | [劳动争议纠纷答辩状指南](documents/structured/civil-defenses/labor-dispute/GUIDE.md) | [劳动争议纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/labor-dispute/TEMPLATE.md) |
+| 民间借贷纠纷民事答辩状 | [民间借贷纠纷答辩状指南](documents/structured/civil-defenses/private-lending/GUIDE.md) | [民间借贷纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/private-lending/TEMPLATE.md) |
+| 买卖合同纠纷民事答辩状 | [买卖合同纠纷答辩状指南](documents/structured/civil-defenses/sales-contract/GUIDE.md) | [买卖合同纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/sales-contract/TEMPLATE.md) |
+| 离婚纠纷民事答辩状 | [离婚纠纷答辩状指南](documents/structured/civil-defenses/divorce/GUIDE.md) | [离婚纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/divorce/TEMPLATE.md) |
