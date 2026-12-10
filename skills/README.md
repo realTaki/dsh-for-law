@@ -1,23 +1,36 @@
-# 技能列表
+# 法律工作台技能
 
-法律工作台随套件注册 **12 个技能**：产品清单 10 项，另有婚姻家事专项和共用法律检索技能。
+法律工作台随套件注册 **六个技能**。在会话中直接说明要做的事，助手按任务加载入口，再按需读取分支、工作流、模板或参考资料。后者不单独注册。
 
-| 产品清单 | 技能入口 |
+| 注册入口 | 任务和资源 |
 |---|---|
-| 数据源 | [`law-data-sources`](<law-data-sources/SKILL.md>) |
-| 法律咨询功能 | [`law-consultation`](<law-consultation/SKILL.md>) |
-| 类案检索分析 | [`law-similar-case-analysis`](<law-similar-case-analysis/SKILL.md>) |
-| 合同对比审查 | [`law-contract-version-review`](<law-contract-version-review/SKILL.md>)（试用） |
-| 合同审查 | [`law-contract-review`](<law-contract-review/SKILL.md>) |
-| 模版审查 | [`law-template-review`](<law-template-review/SKILL.md>) |
-| 补充协议审查 | [`law-supplemental-agreement-review`](<law-supplemental-agreement-review/SKILL.md>) |
-| 制度审查 | [`law-policy-review`](<law-policy-review/SKILL.md>) |
-| 法律服务意见书 | [`law-legal-opinion`](<law-legal-opinion/SKILL.md>) |
-| 文书起草 | [`cn-document-drafting`](<cn-document-drafting/SKILL.md>) |
+| [`law-consultation`](<law-consultation/SKILL.md>) | 法律咨询、争点与方案比较；按需读取[婚姻家事分支](<law-consultation/branches/family.md>)和[咨询报告模板](<law-consultation/templates/consultation-report.md>)。 |
+| [`law-contract`](<law-contract/SKILL.md>) | [单份合同审查](<law-contract/branches/single-contract.md>)、[版本对比](<law-contract/branches/version-diff.md>)、[模板审查](<law-contract/branches/template.md>)、[补充协议审查](<law-contract/branches/supplement.md>)；另有[审查分流与交付](<law-contract/references/review-routing.md>)及[采购检查清单](<law-contract/references/procurement-checklist.md>)。 |
+| [`law-drafting`](<law-drafting/SKILL.md>) | [文书起草](<law-drafting/branches/document-drafting.md>)按[目录](<law-drafting/CATALOG.md>)选择普通或要素式文书，再跟读具体文书资料或[通用流程](<law-drafting/workflow/COMMON.md>)；[正式法律意见书](<law-drafting/branches/legal-opinion.md>)另走意见书分支，按需用[结构模板](<law-drafting/templates/opinion-structure.md>)。 |
+| [`law-compliance`](<law-compliance/SKILL.md>) | [企业制度／员工手册审查](<law-compliance/branches/workplace-policy.md>)及[用工制度检查清单](<law-compliance/references/workplace-policy.md>)，不按合同分流。 |
+| [`law-research`](<law-research/SKILL.md>) | 法条、案例、[类案检索与比对](<law-research/workflows/similar-case-search-compare.md>)；按需读[数据源分支](<law-research/branches/data-sources.md>)、[接入手册](<law-research/references/data-sources.md>)、[办案资料检索](<law-research/references/document-sources.md>)和[律所记录核对](<law-research/references/firm-records.md>)。商业库默认不接入。 |
+| [`law-workbench-tasks`](<law-workbench-tasks/SKILL.md>) | 共用的[金额测算](<tasks/calculation-and-deadlines/amounts.md>)、[转写稿和记录整理](<tasks/intake-and-analysis/transcript-notes.md>)、[法律事实与引用核验](<tasks/verification/legal-fact-checker.md>)。 |
 
-婚姻家事专项 [`law-family-consultation`](<law-family-consultation/SKILL.md>) 由法律咨询按需加载；咨询主技能另带[报告模板](<law-consultation/templates/consultation-report.md>)和[金额测算指引](<law-consultation/references/amounts.md>)。
+运行时 `resourceBase` 指向随包的 `skills/` 根目录，入口资源可按相对该目录的路径定位。Markdown 链接按源文件所在目录解析，例如[目录](<law-drafting/CATALOG.md>)到具体文书仍用 `documents/…`，不相对于工作目录或 `skills/` 根。普通／要素式文书资源保持原目录内的相对布局，见[文书资源维护约定](<law-drafting/RESOURCE-LAYOUT.md>)。共用任务资料从各入口按需读取，不是独立技能。
 
-共用的 [`law-research`](<law-research/SKILL.md>) 提供法条检索、案例检索、类案比对和事实核验等流程；子流程和参考资料不另计。数据源技能负责选源、接入指引和状态核验，不自动启用商业库。
+## 旧斜杠命令迁移与试用
+
+下列旧命令不再由套件注册，也没有同名兼容别名；`/law-consultation` 和 `/law-research` 仍是入口。迁移不改业务工具名和约束。验证时，用 `law` profile 的「法律工作台」分别新开会话，只发送第三列的自然语言，不提示技能名、斜杠命令或路径。检查助手是否加载第二列的入口、按需读到对应分支，并在处理指定材料前确认权限；不要把看到命令名或助手口头称已加载当成通过。
+
+| 不再注册的旧命令 | 预期入口 → 分支／资源 | 自然语言试用 |
+|---|---|---|
+| `/law-family-consultation` | `law-consultation` → [婚姻家事](<law-consultation/branches/family.md>) | 「婚后双方父母都出资买房，离婚时我想保住房子。按中国大陆法律比较补偿、还贷和证据。」 |
+| `/law-contract-review` | `law-contract` → [单份合同](<law-contract/branches/single-contract.md>) | 「我方是供应商，请审查《采购合同》，重点看验收、开票和回款。」 |
+| `/law-contract-version-review` | `law-contract` → [版本对比](<law-contract/branches/version-diff.md>) | 「比较同一份采购合同的原版和修订版，告诉我付款、验收和违约条款改了什么。」 |
+| `/law-template-review` | `law-contract` → [模板审查](<law-contract/branches/template.md>) | 「这份采购合同要给不同项目反复套用，请检查可填字段、互斥选项和容易漏掉的附件。」 |
+| `/law-supplemental-agreement-review` | `law-contract` → [补充协议](<law-contract/branches/supplement.md>) | 「把这份补充协议和主合同一起看，标出改了哪些付款义务，冲突时哪个条款优先。」 |
+| `/law-policy-review` | `law-compliance` → [制度审查](<law-compliance/branches/workplace-policy.md>) | 「审查适用于上海员工的员工手册，重点看考勤、扣薪、奖惩和公示程序。」 |
+| `/cn-document-drafting` | `law-drafting` → [文书起草](<law-drafting/branches/document-drafting.md>) → [目录](<law-drafting/CATALOG.md>) → [软著指南](<law-drafting/documents/ordinary/ip-registration/software-copyright/GUIDE.md>) | 「帮我准备软件著作权登记材料，先列出源程序和说明书要准备什么，暂不扫描项目或生成文件。」 |
+| `/law-legal-opinion` | `law-drafting` → [正式法律意见书](<law-drafting/branches/legal-opinion.md>) | 「给委托人出一份非诉法律意见书草稿，列明依据、材料限制、结论和保留事项。」 |
+| `/law-similar-case-analysis` | `law-research` → [类案比对](<law-research/workflows/similar-case-search-compare.md>) | 「查中国大陆同类采购合同的验收争议判决，对照裁判要点、关键事实和结果；只引用能回读的原文。」 |
+| `/law-data-sources` | `law-research` → [数据源](<law-research/branches/data-sources.md>) | 「我想用元典查裁判文书、用企查查核实企业登记，怎么确认当前会话有没有接入及授权？」 |
+
+补测具体要素式文书：「起草一份要素式劳动争议纠纷起诉状，先告诉我还需要哪些材料。」预期命中文书目录中的对应条目；未收录指南／模板时走通用流程，不冒称随包提供官方表式。再用「估算离婚立案和财产保全费用」「把现有庭审转写稿整理成时间线」「核对这份法律文稿的事实和法条引用」分别验证共用任务能被自然语言找到。`law_court_fees` 仅用于中国大陆离婚案件受理费及可选保全申请费，没有专用法律期限计算器；核对时限须先确定起算事实、适用规则和日期口径。转写稿整理不听录音、不转写音频，只处理已有可读文字；DSH 输入区的语音输入是单独的口述消息功能，不是处理证据录音的业务工具。
 
 ## AlphaLaw 工作流的对应入口
 
@@ -25,14 +38,10 @@
 
 | 参考来源 | 归入现有技能的内容 |
 |---|---|
-| `alphadata` | [法律检索](<law-research/SKILL.md>)与[类案分析](<law-similar-case-analysis/SKILL.md>)：按任务深度选检索策略，先找候选，再回读原文并标明覆盖。 |
+| `alphadata` | [法律检索](<law-research/SKILL.md>)与[类案分析](<law-research/workflows/similar-case-search-compare.md>)：按任务深度选检索策略，先找候选，再回读原文并标明覆盖。 |
 | `alphacompany` | [法律检索](<law-research/SKILL.md>)：先核定企业主体，再分开核实登记、涉诉和其他风险。 |
 | `alphaforeign` | [法律检索](<law-research/SKILL.md>)：先确定法域和时间，再按法源层级核对原文、译文和跨法域差异。 |
-| `alphabox` | [办案资料检索](<law-data-sources/references/document-sources.md>)：按库和路径找文件，区分目录、候选与正文，核对版本后引用。 |
-| `alphakb` | [办案资料检索](<law-data-sources/references/document-sources.md>)：限缩空间与文件夹，区分命中片段和原文，使用本次核对的来源。 |
-| `alphagpt` | [咨询](<law-consultation/SKILL.md>)、[合同审查](<law-contract-review/SKILL.md>)及[起草](<cn-document-drafting/SKILL.md>)等：材料核对、审查类型与成果物选择、转写稿整理、普通／要素式文书分流。 |
-| `alpha-classic-cli` | [律所记录核对](<law-data-sources/references/firm-records.md>)：区分个人、项目和全所口径，核对状态、权限及分页；没有系统时只整理材料或起草待提交事项。 |
-
-## 尚未注册的目录占位
-
-`law-intake`、`law-issue-spotting`、`law-case-timeline`、`law-deadline-calculation`、`law-legal-writing`、`law-document-review`、`law-client-interview`、`law-case-summary`、`law-quality-check`。
+| `alphabox` | [办案资料检索](<law-research/references/document-sources.md>)：按库和路径找文件，区分目录、候选与正文，核对版本后引用。 |
+| `alphakb` | [办案资料检索](<law-research/references/document-sources.md>)：限缩空间与文件夹，区分命中片段和原文，使用本次核对的来源。 |
+| `alphagpt` | [咨询](<law-consultation/SKILL.md>)、[合同](<law-contract/SKILL.md>)、[起草](<law-drafting/SKILL.md>)及[工作台任务](<law-workbench-tasks/SKILL.md>)等：材料核对、审查类型与成果物选择、转写稿整理、普通／要素式文书分流。 |
+| `alpha-classic-cli` | [律所记录核对](<law-research/references/firm-records.md>)：区分个人、项目和全所口径，核对状态、权限及分页；没有系统时只整理材料或起草待提交事项。 |

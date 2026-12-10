@@ -11,20 +11,21 @@ import { apply } from '../plugins/skills/index.js';
 test('routes software copyright registration through the bundled drafting skill', () => {
   const definitions = [];
   apply({ skills: { register: skill => definitions.push(skill) } });
-  const skill = definitions.find(definition => definition.name === 'cn-document-drafting');
+  const skill = definitions.find(definition => definition.name === 'law-drafting');
   assert.ok(skill);
-  assert.equal(skill.source, 'bundled');
-  assert.equal(skill.resourceBase.kind, 'directory');
-  assert.equal(skill.path, join(skill.resourceBase.path, 'SKILL.md'));
-  assert.match(skill.description, /软件著作权登记（软著）/);
-  assert.match(skill.content, /普通文书 → 知识产权登记 → 软件著作权登记材料/);
-  assert.match(skill.content, /不再询问普通或要素式/);
-  const catalogPath = skill.content.match(/\[文书类别目录\]\(([^)]+)\)/)?.[1];
-  assert.ok(catalogPath);
-  const catalog = readFileSync(join(skill.resourceBase.path, catalogPath), 'utf8');
-  const guidePath = catalog.match(/^\| 软件著作权登记材料 \| \[[^\]]+\]\(([^)]+)\) \| \|$/m)?.[1];
-  assert.ok(guidePath, 'catalog links a guide without presenting it as an official form');
-  const guide = readFileSync(join(skill.resourceBase.path, guidePath), 'utf8');
+  assert.match(skill.description, /软件著作权登记/);
+  assert.match(skill.description, /软著/);
+  const route = skill.content.split('\n').find(line => line.includes('软件著作权登记材料') && /\]\([^)]*CATALOG\.md\)/.test(line));
+  assert.ok(route, 'drafting entry offers a direct software copyright registration route');
+  assert.match(route, /不[^；。]*问[^；。]*要素式/);
+  const catalogHref = route.match(/\]\(([^)]*CATALOG\.md)\)/)?.[1];
+  assert.ok(catalogHref, 'registration route links the drafting catalog');
+  const catalogPath = join(dirname(skill.path), catalogHref);
+  const catalog = readFileSync(catalogPath, 'utf8');
+  const guideHref = catalog.match(/^\| 软件著作权登记材料 \| \[[^\]]+\]\(([^)]+)\) \| \|$/m)?.[1];
+  assert.ok(guideHref, 'catalog links a guide without presenting it as an official form');
+  const guidePath = join(dirname(catalogPath), guideHref);
+  const guide = readFileSync(guidePath, 'utf8');
   assert.match(guide, /先列收录计划，不直接生成[\s\S]*确认后再输出[\s\S]*重新打开生成的文件/);
   assert.match(guide, /版本、文件范围或截图目标变化时，重新确认/);
   for (const artifact of ['源程序文档', '软件说明书', '界面截图', '申请表字段草稿']) {
@@ -34,7 +35,7 @@ test('routes software copyright registration through the bundled drafting skill'
   assert.match(guide, /`plan`[\s\S]*`generate`[\s\S]*`verify`/);
   assert.match(guide, /用户确认该版计划和产物后/);
   assert.match(guide, /`plannedPages` 不是实排页数/);
-  const resources = join(skill.resourceBase.path, dirname(guidePath));
+  const resources = dirname(guidePath);
   assert.match(readFileSync(join(resources, 'scripts', 'source_materials.py'), 'utf8'), /locked_pages/);
   assert.match(readFileSync(join(resources, 'scripts', 'source_docx.py'), 'utf8'), /verify_docx/);
   const upstream = readFileSync(join(resources, 'UPSTREAM.md'), 'utf8');
@@ -42,7 +43,7 @@ test('routes software copyright registration through the bundled drafting skill'
   assert.match(upstream, /MIT License/);
 });
 
-const cli = fileURLToPath(new URL('../skills/cn-document-drafting/documents/ordinary/ip-registration/software-copyright/scripts/source_materials.py', import.meta.url));
+const cli = fileURLToPath(new URL('../skills/law-drafting/documents/ordinary/ip-registration/software-copyright/scripts/source_materials.py', import.meta.url));
 const configuredPython = process.env.DSH_TEST_PYTHON;
 const python = configuredPython ?? 'python3';
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');

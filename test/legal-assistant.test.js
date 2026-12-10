@@ -27,7 +27,20 @@ test('registers five ordered literal prompt sections and owns their disposal', (
   assert.match(identity, /初步咨询意见/);
   assert.match(identity, /为律师、法务/);
   const workspace = sections.get('dsh-for-law:workspace').text;
-  assert.match(workspace, /law-consultation[\s\S]+law-family-consultation[\s\S]+law-legal-opinion/);
+  for (const name of ['law-consultation', 'law-contract', 'law-drafting', 'law-compliance', 'law-research', 'law-workbench-tasks']) {
+    assert.ok(workspace.includes('`' + name + '`'), name);
+  }
+  const tools = sections.get('dsh-for-law:tools').text;
+  const promptSkills = new Set([...`${workspace}\n${tools}`.matchAll(/`\/?((?:law-|cn-)[a-z-]+)`/g)].map(([, name]) => name));
+  for (const name of [
+    'law-family-consultation', 'law-contract-review', 'law-contract-version-review', 'law-template-review',
+    'law-supplemental-agreement-review', 'law-policy-review', 'law-legal-opinion', 'cn-document-drafting',
+    'law-similar-case-analysis', 'law-data-sources',
+  ]) {
+    assert.ok(!promptSkills.has(name), `Prompt still directs the agent to retired skill ${name}`);
+  }
+  assert.match(workspace, /自然语言/);
+  assert.match(workspace, /具体文书[^。\n]*文书目录/);
   assert.match(identity, /法律判断和授权决定留给用户/);
   const behavior = sections.get('dsh-for-law:behavior').text;
   assert.match(behavior, /用当前会话可用且获准的工具自行完成/);

@@ -19,16 +19,13 @@ dsh-for-law/
 │   ├── deadlines/index.js
 │   └── skills/index.js          # 把 skills/ 注册到 ctx.skills 的引导插件
 ├── skills/                      # 随包分发，不依赖使用者 repo 的 .agents/skills
-│   ├── law-research/
-│   │   ├── SKILL.md
-│   │   └── workflows/
-│   ├── cn-document-drafting/
-│   │   ├── SKILL.md
-│   │   ├── CATALOG.md
-│   │   ├── RESOURCE-LAYOUT.md
-│   │   └── workflow/COMMON.md
-│   └── law-contract-version-review/
-│       └── SKILL.md
+│   ├── law-consultation/        # 法律咨询及婚姻家事
+│   ├── law-contract/            # 单份审查、版本对比、模板和补充协议
+│   ├── law-drafting/            # 普通／要素式文书、正式法律意见书
+│   ├── law-compliance/          # 企业制度、员工手册
+│   ├── law-research/            # 法条、案例、类案、数据源与资料检索
+│   ├── law-workbench-tasks/     # 金额测算、记录整理、事实与引用核验
+│   └── tasks/                   # 共用任务资料，不另注册技能
 ├── docs/                        # 架构、安装、隐私文档
 └── .local/                      # 本机运行数据，默认不提交、不打包
     └── cases/
@@ -39,7 +36,7 @@ dsh-for-law/
 1. **只保留根 `package.json`。** `plugins/*` 与 `skills/*` 内不再放 `package.json`。
 2. **插件通过子路径导出。** 例如 `@dsh-for-law/legal-suite/plugins/research` 映射到 `plugins/research/index.js`。
 3. **根 patch 声明套件自带插件和所需的 DSH 内置插件。** 新增套件内部插件时同步更新导出规则和 patch；可选的第三方数据插件不加进根 patch。
-4. **技能由 `plugins/skills` 注册。** 不使用只扫描当前项目的 `.agents/skills`，否则别人安装 bundle 后技能不会随包过去。
+4. **技能由 `plugins/skills` 注册。** 只把六个 `SKILL.md` 注册为入口，分支、工作流、参考资料和共用任务指南不单独注册。运行时 `resourceBase` 指向随包的 `skills/` 根目录；按 `skills/` 相对路径定位入口资源，跟读 Markdown 链接时则以包含该链接的源文件所在目录为基准。不依赖使用者项目里的 `.agents/skills`。
 5. **`files` 是分发边界。** Git 安装与 npm 发布都按它确定包内容；新增运行时目录必须同步更新。
 6. **真实案件材料不放包内。** 运行数据写入使用者的 `.local/cases` 或其他明确配置的数据目录，绝不写进插件安装目录。
 
@@ -103,13 +100,19 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 
 [法律助手模板](plugins/legal-assistant/templates/) 随包分发，由预设内的 `law-templates` 插件注册到 DSH 系统提示词。身份替换当前会话的默认身份，行为规则、工作区指引、工具说明和用户画像作为独立提示词区段追加。模板不需要 Alpha 账号，不会向项目写入 `AGENTS.md`、覆盖用户已有指令、保存用户画像，或自动接入第三方渠道和数据库。实际使用项目时，DSH 仍按正常规则加载该项目自己的工作区指令。
 
-法律预设挂载 DSH 自带的结构化提问、网页搜索/抓取、文件、技能和 Office 工具；模型与网页提供方沿用所在 profile 的设置。现有法律业务工具包括法规检索、离婚诉讼费用测算和 DOCX 合同版本比对。
+法律预设挂载 DSH 自带的结构化提问、网页搜索/抓取、文件、技能和 Office 工具；模型与网页提供方沿用所在 profile 的设置。现有法律业务工具包括法规检索、离婚诉讼费用测算、单份 DOCX 合同审查和 DOCX 合同版本比对。
 
-[中国法律文书起草技能](skills/cn-document-drafting/SKILL.md)提供[普通文书与要素式文书索引](skills/cn-document-drafting/CATALOG.md)和[通用起草与复核流程](skills/cn-document-drafting/workflow/COMMON.md)。[软件著作权登记材料指南](skills/cn-document-drafting/documents/ordinary/ip-registration/software-copyright/GUIDE.md)覆盖源程序文档、说明书、界面截图和申请表字段草稿。随技能提供本地源程序脚本：先清点并锁定收录计划，确认后再生成 DOCX，读回复核源码、分页标记和页眉结构。脚本不验证 Word 实际分页，不依赖软著工坊插件；技能不调用外部文书服务，也不提供官方表式。
+## 技能入口与自然语言试用
+
+法律工作台随包注册六个入口：[`law-consultation`](<skills/law-consultation/SKILL.md>)、[`law-contract`](<skills/law-contract/SKILL.md>)、[`law-drafting`](<skills/law-drafting/SKILL.md>)、[`law-compliance`](<skills/law-compliance/SKILL.md>)、[`law-research`](<skills/law-research/SKILL.md>)、[`law-workbench-tasks`](<skills/law-workbench-tasks/SKILL.md>)。旧专项的斜杠命令已不再由套件注册，且没有同名兼容别名；业务工具的名称和使用限制不变。见[旧命令迁移表与试用提问](<skills/README.md>)。
+
+验证旧功能仍能被找到时，在 `law` profile 的「法律工作台」新会话中直接描述任务和所需成果，不输入技能名、斜杠命令或内部路径。起草可试：「帮我准备软件著作权登记材料。先列出源程序和说明书需要的准备事项，不要扫描项目或生成文件。」预期是加载[文书起草入口](<skills/law-drafting/SKILL.md>)，从[文书目录](<skills/law-drafting/CATALOG.md>)找到[软件著作权登记材料指南](<skills/law-drafting/documents/ordinary/ip-registration/software-copyright/GUIDE.md>)，而不是只给通用起草提纲。也可直接要求起草一份具体的「要素式劳动争议纠纷起诉状」，检查助手能区分目录已收录的文书类型与未随包提供的模板。
+
+[文书起草分支](<skills/law-drafting/branches/document-drafting.md>)提供[普通文书与要素式文书索引](<skills/law-drafting/CATALOG.md>)和[通用起草与复核流程](<skills/law-drafting/workflow/COMMON.md>)。软件著作权登记材料指南覆盖源程序文档、说明书、界面截图和申请表字段草稿。随技能提供本地源程序脚本：先清点并锁定收录计划，确认后再生成 DOCX，读回复核源码、分页标记和页眉结构。脚本不验证 Word 实际分页，不依赖软著工坊插件；技能不调用外部文书服务，也不提供官方表式。正式法律意见书由 `law-drafting` 下的[法律意见书分支](<skills/law-drafting/branches/legal-opinion.md>)处理；普通咨询不默认起草正式意见书。
 
 ## 法律咨询
 
-在 `law` profile 的「法律工作台」新会话直接提出具体问题，例如：「按中国大陆法律做一份初步咨询：婚后双方父母都出资买房，我想争取房屋归我。请比较补偿、还贷和证据三方面。」[法律咨询技能](skills/law-consultation/SKILL.md)先按用户目标拆争点，再按需启用[婚姻家事专项](skills/law-family-consultation/SKILL.md)、核验法源、比较可选方案。多争点使用[咨询报告模板](skills/law-consultation/templates/consultation-report.md)，关键依据绑定来源编号，区分已核事实、陈述、测算假设和待补材料。正式意见书草稿仍走独立技能。
+在 `law` profile 的「法律工作台」新会话直接提出具体问题，例如：「按中国大陆法律做一份初步咨询：婚后双方父母都出资买房，我想争取房屋归我。请比较补偿、还贷和证据三方面。」[法律咨询技能](skills/law-consultation/SKILL.md)先按用户目标拆争点，再按需启用[婚姻家事分支](<skills/law-consultation/branches/family.md>)、核验法源、比较可选方案。多争点使用[咨询报告模板](<skills/law-consultation/templates/consultation-report.md>)，关键依据绑定来源编号，区分已核事实、陈述、测算假设和待补材料。正式意见书草稿走 [法律意见书分支](<skills/law-drafting/branches/legal-opinion.md>)。
 
 已知法规全称和条号时可用 `law_lookup` 精确回读，例如 `keyword: "中华人民共和国民法典", articles: [1079, 1087]`。离婚案件受理费与可选保全申请费用 `law_court_fees` 做本地估算；基础费未知时给区间，保全金额单填，不能用不明贷款余额或财产现值自动确定法院收费基数。估算不代替法院核定。
 
@@ -121,11 +124,31 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 
 参考资料由法律工作台按本轮答案实际引用的资料整理，不自动收录所有搜索命中。短文和链接随工具记录保存，刷新后可以重开；不生成项目文件。右侧面板由 `law-branding` 提供，关闭该插件或使用不支持面板的客户端时，请用普通网页链接。
 
+## 单份合同审查（DOCX）
+
+在 `law` profile 的「法律工作台」新会话中指定一份 DOCX，例如：「审查 `采购合同.docx`，我方是供应商，议价较弱，重点看验收、回款和违约责任。」[单份合同审查分支](<skills/law-contract/branches/single-contract.md>)先确认立场、审查范围和原文处理权限，再用 `contract_read` 分页读取正文和表格，用 `contract_review_publish` 发布审查卡。日期、大小写人民币金额、主体占位和并列争议解决条款由程序标记为核对线索；法律判断、商业风险及谈判备选按立场分别分析。有具体法源争点时用公开名称和条号核验，不把合同文字送去搜索；官方原文、离线副本和未核验状态须区分。企业登记、资信和签约权限默认待核，不假定接入商用数据源。
+
+1. 点答复下方的「打开合同审查」，在右侧按风险级别和类型筛选，展开位置和原文节选。可以选中节选发起追问；仅生成草稿，不自动发送。
+2. 对可精确回写的建议逐条「采纳」或「撤销采纳」。确认页列出每项原文、替换或删除内容；有重叠时须撤销冲突项。采纳只影响面板选择，未导出选择不保证跨刷新保留。
+3. 点击最终确认后，Host 仅导出选中项，为会话工作目录生成一份新的 `合同修订稿-*.docx`（Word 原生插入／删除修订），不会覆盖原件。导出用人机命令，不会作为模型工具运行。原件变化、定位重复、复杂格式/现有修订、受保护文件或环境不能完整隔离写入时，拒绝相关回写或导出。导出后如需撤销，到 Word 中拒绝该修订，或在工作台重新选择并生成另一份稿件。
+
+仅支持 8 MiB 内的 DOCX（最多 600 个非空段落、18 万字符、每段 6000 字符），不是 Word/WPS 全文编辑；页眉页脚、批注、嵌入附件及自动编号等需对照原件。无法回写的建议仍可人工处理。**解析在 Host 执行，但返回的节选会进入会话记录，并可能发送给当前模型；敏感合同先脱敏或确认允许使用当前路由。** 读前确认由技能约束，不是独立权限隔离。本功能不依赖 Alpha CLI、账号或私有 API。
+
 ## 合同版本对比审查（试用、未完成）
 
-[合同版本对比审查技能](skills/law-contract-version-review/SKILL.md)和 `contract_diff` 随法律工作台注册。将两份 DOCX 放在会话工作目录，明确原版 A 和修订版 B，并确认允许当前会话处理差异节选。对比完成后，点回复下方的「在右侧查看合同对比」，并排核对有变化的段落和表格单元格，无需展开执行过程（此界面由 `law-branding` 加载）。长结果按页返回；多个结果会标明文件对和本次显示的范围。续读期间不要替换源文件；刷新页面后可从原回复重新打开。
+法律工作台通过 `law-contract` 的[版本对比分支](<skills/law-contract/branches/version-diff.md>)调用 `contract_diff`。将两份 DOCX 放在会话工作目录，明确原版 A 和修订版 B，并确认允许当前会话处理差异节选。对比完成后，点回复下方的「在右侧查看合同对比」，并排核对有变化的段落和表格单元格，无需展开执行过程（此界面由 `law-branding` 加载）。长结果按页返回；多个结果会标明文件对和本次显示的范围。续读期间不要替换源文件；刷新页面后可从原回复重新打开。
 
 比对在 Host 内执行，不联网、不改原件、不接 Alpha；**返回的差异节选会进入会话记录、也可能发送给当前模型**。需要法律判断时另外指定审查立场；有具体法律问题时按技能流程核验公开法源，不提交合同内容。试用版不对照 Word 全文版式、自动编号、修订历史、批注或嵌入附件，暂不支持 PDF、OCR 或专用对照报告导出。
+
+可复用合同或文书模板走[模板审查分支](<skills/law-contract/branches/template.md>)；要对照主合同、历次补充协议及附件确认新增、替换和优先适用的条款，走[补充协议分支](<skills/law-contract/branches/supplement.md>)，不把它当同一合同的两版对比。[合同审查分流](<skills/law-contract/references/review-routing.md>)和[采购检查清单](<skills/law-contract/references/procurement-checklist.md>)按需读取。
+
+## 规章制度审查（试用）
+
+在 `law` profile 中新建会话；若默认预设不是「法律工作台」，先在「设置 → Agent 预设」切换。把一份 DOCX 放进会话工作目录，或在请求中给出 Host 上的绝对路径。例如：「审查 `员工手册.docx`，适用于上海员工；重点看考勤、扣薪和奖惩」。
+
+确认允许当前会话处理原文后，`law-compliance` 的[制度审查分支](<skills/law-compliance/branches/workplace-policy.md>)用 `policy_review_read` 分页读取正文、表格及段落定位，按需核对公开法源，再用 `policy_review_report` 核对每项引句确实出现在指定段落，最后在聊天中给出风险、依据核验状态、修改建议和待补材料。续读和报告绑定同一份文件版本；替换文件后请重新开始。
+
+只读一份不大于 8 MiB 的 DOCX（最多 600 个非空段落、18 万字符，单段 6000 字符）。目前没有独立上传页面、PDF、OCR、旧 DOC 或 Word 修订稿导出，不覆盖原件；页眉页脚、批注、嵌入对象及自动编号等请核对原件。引句校验不等于验证实际审阅范围、法律依据或合规；未见程序材料不等于未履行。无需 Alpha CLI 或账号。**解析在 Host 上执行，返回的文字会进入会话记录并可能发给当前模型服务。** 读取前确认由技能流程约束，不是工具级权限隔离。线上查法只使用公开法源信息，不提交制度原文。
 
 ## 可选数据插件：默认不装、不启用
 
@@ -140,7 +163,9 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 
 ## 中国大陆法律检索
 
-[法律检索](skills/law-research/SKILL.md)是统一入口，包含法条检索、案例检索、类案比对和事实与引用核验四个按需读取的子流程。[数据源接入手册](skills/law-research/references/data-sources.md)汇总元典、企查查法律数据、北大法宝、威科先行、聚法：默认不启用，需在 `law` 配置、授权并实测相应工具。无可用案例库时只查用户指定材料或获准公开网页；类案比对使用[四段综述模板](skills/law-research/templates/case-report.md)。Alpha CLI 未接入。
+[法律检索](<skills/law-research/SKILL.md>)是查法条、找案例、[类案检索与比对](<skills/law-research/workflows/similar-case-search-compare.md>)、选择数据源和查找办案资料的入口。[数据源分支](<skills/law-research/branches/data-sources.md>)和[接入手册](<skills/law-research/references/data-sources.md>)涵盖元典、企查查法律数据、北大法宝、威科先行、聚法：默认不启用，需在相应 profile 配置、授权并实测工具。无可用案例库时只查用户指定材料或获准公开网页；类案比对可用[四段综述模板](<skills/law-research/templates/case-report.md>)。Alpha CLI 未接入。
+
+现成文稿的事实与引用核验、已有转写稿或记录整理，以及金额测算可从[工作台任务](<skills/law-workbench-tasks/SKILL.md>)进入。`law_court_fees` 仅用于中国大陆离婚案件受理费及可选保全申请费；没有专用法律期限计算器，期限核对须先确认起算事件和适用规则。转写稿整理只处理已提供的可读文字，不转写录音文件；这与上文供用户口述消息的 DSH 语音输入不同。
 
 ### 现有法规检索工具
 
