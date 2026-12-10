@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Legal suite automatic updates",
-    "description": "Off by default. Turn on to install stable GitHub releases of this suite without asking each time. Requires installation from a full commit SHA of realTaki/dsh-for-law. Check the Host logs for results; DSH may require a restart."
+    "description": "On by default. Automatically installs newer stable GitHub releases of this suite without asking each time. Only applies to installations pinned to a full commit SHA of realTaki/dsh-for-law. Turn off here to stop future checks. See Host logs for results; DSH may require a restart."
   }
 }
