@@ -119,36 +119,36 @@
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 不予执行仲裁裁决、调解书或公证债权文书申请书 | | |
-| 执行监督申请书 | | |
+| 不予执行仲裁裁决、调解书或公证债权文书申请书 | | [不予执行申请书模板（法〔2025〕82号）](documents/structured/enforcement/non-enforcement/TEMPLATE.md) |
+| 执行监督申请书 | | [执行监督申请书模板（法〔2025〕82号）](documents/structured/enforcement/enforcement-supervision/TEMPLATE.md) |
 | 强制执行申请书 | [强制执行申请书指南](documents/structured/enforcement/compulsory-enforcement/GUIDE.md) | [强制执行申请书模板（法〔2025〕82号）](documents/structured/enforcement/compulsory-enforcement/TEMPLATE.md) |
-| 执行异议申请书 | | |
+| 执行异议申请书 | | [执行异议申请书模板（法〔2025〕82号）](documents/structured/enforcement/enforcement-objection/TEMPLATE.md) |
 
 ### 行政纠纷类起诉状（4 项）
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 工伤保险资格或者待遇认定行政起诉状 | | |
-| 行政复议起诉状 | | |
-| 行政处罚起诉状 | | |
-| 垄断纠纷行政起诉状 | | |
+| 工伤保险资格或者待遇认定行政起诉状 | | [工伤认定行政起诉状模板（法〔2025〕82号）](documents/structured/administrative/work-injury-determination/TEMPLATE.md) |
+| 行政复议起诉状 | | [行政复议起诉状模板（法〔2025〕82号）](documents/structured/administrative/administrative-reconsideration-litigation/TEMPLATE.md) |
+| 行政处罚起诉状 | | [行政处罚起诉状模板（法〔2025〕82号）](documents/structured/administrative/administrative-penalty/TEMPLATE.md) |
+| 垄断纠纷行政起诉状 | | [垄断纠纷行政起诉状模板（法〔2025〕82号）](documents/structured/administrative/antitrust-administrative/TEMPLATE.md) |
 
 ### 保险合同纠纷起诉状（4 项）
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 责任保险合同纠纷民事起诉状 | | |
-| 人身保险合同纠纷民事起诉状 | | |
-| 财产损失保险合同纠纷民事起诉状 | | |
-| 保证保险合同纠纷起诉状 | | |
+| 责任保险合同纠纷民事起诉状 | | [责任保险合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/insurance/liability-insurance/TEMPLATE.md) |
+| 人身保险合同纠纷民事起诉状 | | [人身保险合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/insurance/personal-insurance/TEMPLATE.md) |
+| 财产损失保险合同纠纷民事起诉状 | | [财产损失保险合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/insurance/property-loss-insurance/TEMPLATE.md) |
+| 保证保险合同纠纷起诉状 | | [保证保险合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/insurance/guarantee-insurance/TEMPLATE.md) |
 
 ### 市场竞争与商事类起诉状（3 项）
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 技术合同纠纷起诉状 | | |
-| 垄断纠纷民事起诉状 | | |
-| 证券虚假陈述责任纠纷起诉状 | | |
+| 技术合同纠纷起诉状 | | [技术合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/commercial/technology-contract/TEMPLATE.md) |
+| 垄断纠纷民事起诉状 | | [垄断纠纷民事起诉状模板（法〔2025〕82号）](documents/structured/commercial/antitrust-civil/TEMPLATE.md) |
+| 证券虚假陈述责任纠纷起诉状 | | [证券虚假陈述责任纠纷起诉状模板（法〔2025〕82号）](documents/structured/commercial/securities-misrepresentation/TEMPLATE.md) |
 
 ### 婚姻、买卖、租赁、工程、物业类民事起诉状（10 项）
 
