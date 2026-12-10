@@ -18,8 +18,8 @@
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 民事起诉状 | | |
-| 民事答辩状(一审) | | |
+| 民事起诉状 | [普通民事起诉状指南](documents/ordinary/civil-litigation/civil-complaint/GUIDE.md) | [普通民事起诉状模板（非官方）](documents/ordinary/civil-litigation/civil-complaint/TEMPLATE.md) |
+| 民事答辩状(一审) | | [一审民事答辩状模板（非官方）](documents/ordinary/civil-litigation/civil-defense-first-instance/TEMPLATE.md) |
 | 民事代理词(一审) | | |
 | 民事反诉状 | | |
 | 民事答辩状（二审） | | |
@@ -45,7 +45,7 @@
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 律师函 | | |
+| 律师函 | [律师函起草指南与门禁](documents/ordinary/letters-and-opinions/lawyer-letter/GUIDE.md) | [律师函模板（非官方）](documents/ordinary/letters-and-opinions/lawyer-letter/TEMPLATE.md) |
 | 法律意见书(民事) | [法律意见书分支](branches/legal-opinion.md) | [意见书草稿结构（非官方）](templates/opinion-structure.md) |
 | 法律意见书(非诉) | [法律意见书分支](branches/legal-opinion.md) | [意见书草稿结构（非官方）](templates/opinion-structure.md) |
 
@@ -53,9 +53,9 @@
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 诉前财产保全申请书 | | |
+| 诉前财产保全申请书 | [财产保全申请书指南（诉前／诉中）](documents/ordinary/preservation/property-preservation/GUIDE.md) | [财产保全申请书模板（非官方）](documents/ordinary/preservation/property-preservation/TEMPLATE.md) |
 | 诉前证据保全申请书 | | |
-| 诉中财产保全申请书 | | |
+| 诉中财产保全申请书 | [财产保全申请书指南（诉前／诉中）](documents/ordinary/preservation/property-preservation/GUIDE.md) | [财产保全申请书模板（非官方）](documents/ordinary/preservation/property-preservation/TEMPLATE.md) |
 | 诉中证据保全申请书 | | |
 
 ### 执行（2 项）
@@ -70,7 +70,7 @@
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
 | 商事仲裁申请书 | | |
-| 劳动仲裁申请书 | | |
+| 劳动仲裁申请书 | [劳动仲裁申请书指南](documents/ordinary/arbitration/labor-arbitration/GUIDE.md) | [劳动仲裁申请书模板（非官方）](documents/ordinary/arbitration/labor-arbitration/TEMPLATE.md) |
 
 ### 知识产权登记（1 项，套件增补）
 
@@ -80,7 +80,7 @@
 
 ## 要素式文书（50 项）
 
-原表重复列出「重婚案刑事（附带民事）自诉状」，仅保留在刑事自诉类。
+共用规则与 2025 正式版变化见[要素式文书分组指南（法〔2025〕82号）](documents/structured/GUIDE.md)。原表重复列出「重婚案刑事（附带民事）自诉状」，仅保留在刑事自诉类。
 
 ### 知识产权类起诉状（12 项）
 
@@ -121,7 +121,7 @@
 | --- | --- | --- |
 | 不予执行仲裁裁决、调解书或公证债权文书申请书 | | |
 | 执行监督申请书 | | |
-| 强制执行申请书 | | |
+| 强制执行申请书 | [强制执行申请书指南](documents/structured/enforcement/compulsory-enforcement/GUIDE.md) | [强制执行申请书模板（法〔2025〕82号）](documents/structured/enforcement/compulsory-enforcement/TEMPLATE.md) |
 | 执行异议申请书 | | |
 
 ### 行政纠纷类起诉状（4 项）
@@ -154,11 +154,11 @@
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 离婚纠纷起诉状 | | |
+| 离婚纠纷起诉状 | [离婚纠纷起诉状指南](documents/structured/civil-complaints/divorce/GUIDE.md) | [离婚纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/divorce/TEMPLATE.md) |
 | 买卖合同纠纷起诉状 | | |
-| 房屋买卖合同纠纷起诉状 | | |
+| 房屋买卖合同纠纷起诉状 | | [房屋买卖合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/housing-sale/TEMPLATE.md) |
 | 金融借款合同纠纷起诉状 | | |
-| 民间借贷纠纷起诉状 | | |
+| 民间借贷纠纷起诉状 | [民间借贷纠纷起诉状指南](documents/structured/civil-complaints/private-lending/GUIDE.md) | [民间借贷纠纷起诉状模板（法〔2025〕82号）](documents/structured/civil-complaints/private-lending/TEMPLATE.md) |
 | 信用卡纠纷起诉状 | | |
 | 房屋租赁合同纠纷起诉状 | | |
 | 融资租赁合同纠纷起诉状 | | |
@@ -180,4 +180,4 @@
 | 劳动争议纠纷民事答辩状 | | |
 | 民间借贷纠纷民事答辩状 | | |
 | 买卖合同纠纷民事答辩状 | | |
-| 离婚纠纷民事答辩状 | | |
+| 离婚纠纷民事答辩状 | | [离婚纠纷答辩状模板（法〔2025〕82号）](documents/structured/civil-defenses/divorce/TEMPLATE.md) |
