@@ -55,10 +55,6 @@
       name: '@dsh-for-law/legal-suite/plugins/core'
       config: {}
 
-    - id: law-research
-      name: '@dsh-for-law/legal-suite/plugins/research'
-      config: {}
-
     - id: law-matters
       name: '@dsh-for-law/legal-suite/plugins/matters'
       config: {}
@@ -76,7 +72,7 @@
       config:
         id: legal-workbench
         name: 法律工作台
-        description: 法律研究、事实梳理、合同审查和文书辅助
+        description: 法律咨询、法源核验、合同审查和文书辅助
         order: 10
         plugins:
           - id: law-templates
@@ -97,8 +93,12 @@
               sampleOverCapGlobResults: false
           - id: law-skills
             name: '@dsh-for-law/legal-suite/plugins/skills'
+          - id: law-research
+            name: '@dsh-for-law/legal-suite/plugins/research'
           - id: law-sources
             name: '@dsh-for-law/legal-suite/plugins/sources'
+          - id: law-consultation
+            name: '@dsh-for-law/legal-suite/plugins/consultation'
           - id: law-contracts
             name: '@dsh-for-law/legal-suite/plugins/contracts'
           - id: skill-filesystem

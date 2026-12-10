@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout } from 'node:timers/promises';
 
 export const name = 'law-profile-smoke';
-export const inject = ['agentPresets', 'systemPrompt', 'tools'];
+export const inject = ['agentPresets', 'systemPrompt', 'skills', 'tools'];
 
 export function apply(ctx) {
   const controller = new AbortController();
@@ -26,7 +26,7 @@ async function check(ctx, signal) {
   assert(!law.broken, law.broken);
   assert.equal(law.isDefault, true);
   assert.equal((await ctx.agentPresets.resolve()).id, 'legal-workbench');
-  for (const id of ['law-templates', 'law-sources', 'tool-web', 'tool-ask-user']) {
+  for (const id of ['law-templates', 'law-skills', 'law-research', 'law-sources', 'law-consultation', 'law-contracts', 'law-browser', 'tool-web', 'tool-ask-user']) {
     assert.equal(law.rows.find(row => row.entryId === id)?.fiberState, 2, `${id} is not Active`);
   }
   for (const id of ['legal-workbench', 'standard']) {
@@ -35,8 +35,48 @@ async function check(ctx, signal) {
       const { sections } = await ctx.systemPrompt.assemble({ scope: scope.key });
       const text = new Map(sections.map(section => [section.name, section.text]));
       const isLegal = id === 'legal-workbench';
+      assert.equal(Boolean(ctx.tools.get('contract_diff', scope.key)), isLegal);
       assert.equal(Boolean(ctx.tools.get('law_cite_sources', scope.key)), isLegal);
-      assert.equal(text.get('deployment:persona-prefix').includes('法律研究与文书辅助助手'), isLegal);
+      const fees = ctx.tools.get('law_court_fees', scope.key);
+      assert.equal(Boolean(fees), isLegal);
+      if (fees) {
+        const result = await fees.execute({ propertyTotalYuan: 6470000 }, { signal });
+        assert.equal(result.status, 'ok');
+        assert.equal(result.acceptance.minFen, 3140000);
+        assert.equal(result.acceptance.maxFen, 3165000);
+      }
+      const lookup = ctx.tools.get('law_lookup', scope.key);
+      assert.equal(Boolean(lookup), isLegal);
+      if (lookup) {
+        const result = await lookup.execute({ keyword: '中华人民共和国民法典', offline: true, limit: 1 }, { signal });
+        assert.equal(result.status, 'ok');
+        assert.equal(result.online, 'skipped');
+        assert.equal(result.results[0].title, '中华人民共和国民法典');
+        const provisions = await lookup.execute({ keyword: '中华人民共和国民法典', articles: [1079, 1087], offline: true }, { signal });
+        assert.equal(provisions.status, 'ok');
+        assert.deepEqual(provisions.results.map(article => article.article), [1079, 1087]);
+        assert.deepEqual(provisions.missingArticles, []);
+      }
+      const research = await ctx.skills.get('law-research', { scope: scope.key });
+      assert.equal(Boolean(research), isLegal);
+      if (research) {
+        for (const flow of ['legal-article-retrieval', 'case-retrieval', 'similar-case-search-compare', 'legal-fact-checker']) {
+          assert.ok(research.content.includes(`(workflows/${flow}.md)`));
+        }
+        assert.match(research.content, /默认不启用商业数据库/);
+        assert.ok(research.content.includes('(references/data-sources.md)'));
+      }
+      for (const name of ['law-consultation', 'law-family-consultation', 'law-legal-opinion']) {
+        assert.equal(Boolean(await ctx.skills.get(name, { scope: scope.key })), isLegal, name);
+      }
+      const drafting = await ctx.skills.get('cn-document-drafting', { scope: scope.key });
+      assert.equal(Boolean(drafting), isLegal);
+      if (drafting) assert.match(drafting.content, /\(CATALOG\.md\)/);
+      const contractReview = await ctx.skills.get('law-contract-version-review', { scope: scope.key });
+      assert.equal(Boolean(contractReview), isLegal);
+      if (isLegal) assert.match(contractReview.content, /尚待补齐/);
+      assert.equal(Boolean(text.get('deployment:persona-prefix')?.includes('给出初步咨询意见')), isLegal);
+      if (isLegal) assert.match(text.get('dsh-for-law:workspace'), /law-consultation[\s\S]+law-family-consultation/);
       for (const key of sectionNames) assert.equal(text.has(`dsh-for-law:${key}`), isLegal, key);
       if (isLegal) assert.match(text.get('dsh-for-law:tools'), /ask_user_question[\s\S]+web_search[\s\S]+web_fetch/);
     } finally {

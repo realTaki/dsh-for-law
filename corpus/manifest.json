@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "upstream": {
+    "repository": "https://github.com/lawtext/laws.git",
+    "commit": "d6732e7bb6dc50f4b05130b9e7b4a699dd2964e3",
+    "tree": "5fadf750442e78a65ad5898d3ffe16f7e1870265"
+  },
+  "artifact": {
+    "path": "laws.jsonl.gz",
+    "format": "UTF-8 JSON Lines (gzip)",
+    "bytes": 9304146,
+    "sha256": "daa76c7d50e8e8ee38f564f2488f2ce4f0da93ed2d2f5145a0484abdb2a226b3",
+    "jsonlBytes": 38565514,
+    "jsonlSha256": "4f1de25380bb163386c9e88cb9e65f9a364c0bd6d041a8efd9735aea2ccc3d93"
+  },
+  "records": 2517,
+  "countsByCategory": {
+    "司法解释": 896,
+    "宪法": 7,
+    "法律": 738,
+    "监察法规": 3,
+    "行政法规": 873
+  },
+  "countsByStatus": {
+    "尚未生效": 11,
+    "已修改": 424,
+    "已废止": 278,
+    "有效": 1532,
+    "未知": 272
+  },
+  "countsByVersionStatus": {
+    "historical": 751,
+    "unverified": 1766
+  },
+  "documentsWithUnbundledImages": 26,
+  "unbundledImageReferences": 41,
+  "imageReferencesMissingUpstream": 10
+}

@@ -1,0 +1,10 @@
+{
+  "title": "民事起诉状 · 引用核验",
+  "demo": true,
+  "items": [
+    { "file": "示例文书.md", "location": "第 8 行", "citation": "《合同法》第六十条", "context": "被告应依据《合同法》第六十条全面履行合同义务。", "status": "version", "stage": "local", "note": "疑似引用历史版本。先确认争议事实发生时间及过渡规则，不自动替换为《民法典》。" },
+    { "file": "示例文书.md", "location": "第 12 行", "citation": "《民法典》第一千三百条", "context": "原告依据《民法典》第一千三百条请求承担违约责任。", "status": "mismatch", "stage": "source", "note": "原文没有该条号。需按请求事项核对真正的请求权依据，而不是猜测作者想引哪一条。", "source": "演示回源记录：《中华人民共和国民法典》正文末条为第一千二百六十条。" },
+    { "file": "示例文书.md", "location": "第 19 行", "citation": "（2024）某民初123号", "context": "另参照（2024）某民初123号判决。", "status": "case", "stage": "local", "note": "仅提取到案号，未核实文书是否存在，也未比对判决理由。" },
+    { "file": "示例文书.md", "location": "第 24 行", "citation": "《民法典》第五百零九条", "context": "《民法典》第五百零九条规定，当事人应当按照约定全面履行自己的义务。", "status": "local-match", "stage": "local", "note": "本地文本中存在该条号；未核对官方原文和本案适用性。" }
+  ]
+}

@@ -11,6 +11,7 @@ dsh-for-law/
 ├── plugins/                     # 每个子目录是一个 Cordis 插件，不是独立包
 │   ├── core/index.js
 │   ├── research/index.js
+│   ├── consultation/index.js
 │   ├── matters/index.js
 │   ├── documents/index.js
 │   ├── contracts/index.js
@@ -85,9 +86,17 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 
 [法律助手模板](plugins/legal-assistant/templates/) 随包分发，由预设内的 `law-templates` 插件注册到 DSH 系统提示词。身份替换当前会话的默认身份，行为规则、工作区指引、工具说明和用户画像作为独立提示词区段追加。模板不需要 Alpha 账号，不会向项目写入 `AGENTS.md`、覆盖用户已有指令、保存用户画像，或自动接入第三方渠道和数据库。实际使用项目时，DSH 仍按正常规则加载该项目自己的工作区指令。
 
-法律预设挂载 DSH 自带的结构化提问、网页搜索/抓取、文件、技能和 Office 工具；模型与网页提供方沿用所在 profile 的设置。
+法律预设挂载 DSH 自带的结构化提问、网页搜索/抓取、文件、技能和 Office 工具；模型与网页提供方沿用所在 profile 的设置。现有法律业务工具包括法规检索、离婚诉讼费用测算和 DOCX 合同版本比对。
 
 [中国法律文书起草技能](skills/cn-document-drafting/SKILL.md)提供[普通文书与要素式文书索引](skills/cn-document-drafting/CATALOG.md)和[通用起草与复核流程](skills/cn-document-drafting/workflow/COMMON.md)。[软件著作权登记材料指南](skills/cn-document-drafting/documents/ordinary/ip-registration/software-copyright/GUIDE.md)覆盖源程序文档、说明书、界面截图和申请表字段草稿。随技能提供本地源程序脚本：先清点并锁定收录计划，确认后再生成 DOCX，读回复核源码、分页标记和页眉结构。脚本不验证 Word 实际分页，不依赖软著工坊插件；技能不调用外部文书服务，也不提供官方表式。
+
+## 法律咨询
+
+在 `law` profile 的「法律工作台」新会话直接提出具体问题，例如：「按中国大陆法律做一份初步咨询：婚后双方父母都出资买房，我想争取房屋归我。请比较补偿、还贷和证据三方面。」[法律咨询技能](skills/law-consultation/SKILL.md)先按用户目标拆争点，再按需启用[婚姻家事专项](skills/law-family-consultation/SKILL.md)、核验法源、比较可选方案。多争点使用[咨询报告模板](skills/law-consultation/templates/consultation-report.md)，关键依据绑定来源编号，区分已核事实、陈述、测算假设和待补材料。正式意见书草稿仍走独立技能。
+
+已知法规全称和条号时可用 `law_lookup` 精确回读，例如 `keyword: "中华人民共和国民法典", articles: [1079, 1087]`。离婚案件受理费与可选保全申请费用 `law_court_fees` 做本地估算；基础费未知时给区间，保全金额单填，不能用不明贷款余额或财产现值自动确定法院收费基数。估算不代替法院核定。
+
+不依赖 Alpha 账号。案例沿用按授权接入的案例库、用户提供材料或可访问的法院公开原文；未找到可引用原文时注明检索边界。离线检索和本地费用测算不改变当前会话的模型路由。商库不默认接入，报告不自动导出。
 
 ## 右侧参考资料
 
@@ -100,3 +109,16 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 [合同版本对比审查技能](skills/law-contract-version-review/SKILL.md)和 `contract_diff` 随法律工作台注册。将两份 DOCX 放在会话工作目录，明确原版 A 和修订版 B，并确认允许当前会话处理差异节选。对比完成后，点回复下方的「在右侧查看合同对比」，并排核对有变化的段落和表格单元格，无需展开执行过程（此界面由 `law-branding` 加载）。长结果按页返回；多个结果会标明文件对和本次显示的范围。续读期间不要替换源文件；刷新页面后可从原回复重新打开。
 
 比对在 Host 内执行，不联网、不改原件、不接 Alpha；**返回的差异节选会进入会话记录、也可能发送给当前模型**。需要法律判断时另外指定审查立场；有具体法律问题时按技能流程核验公开法源，不提交合同内容。试用版不对照 Word 全文版式、自动编号、修订历史、批注或嵌入附件，暂不支持 PDF、OCR 或专用对照报告导出。
+
+## 中国大陆法律检索
+
+[法律检索](skills/law-research/SKILL.md)是统一入口，包含法条检索、案例检索、类案比对和事实与引用核验四个按需读取的子流程。[数据源接入手册](skills/law-research/references/data-sources.md)汇总元典、企查查法律数据、北大法宝、威科先行、聚法：默认不启用，需在 `law` 配置、授权并实测相应工具。无可用案例库时只查用户指定材料或获准公开网页；类案比对使用[四段综述模板](skills/law-research/templates/case-report.md)。Alpha CLI 未接入。
+
+### 现有法规检索工具
+
+`law_lookup` 和初始法规语料随「法律工作台」加载，无需另装 SkillHub 技能或 Python。可以问「查《中华人民共和国民法典》要约相关条文」，或「只用离线语料查民法典」。该工具不查裁判文书。
+
+1. **官方优先并更新缓存**：向[国家法律法规数据库](https://flk.npc.gov.cn/)发送公开的法规标题关键词，定位对应法规并从官方发布的 DOCX 提取正文。拿到正文才写入当前 profile 下的 `cache/dsh-for-law/official-laws-v1`，按官方文档 ID 保存或更新，不改安装包。只向该站传公开法规标题；正文定位词和 `articles` 条号在本地匹配。不要把案情或用户材料填入检索参数。不支持的格式、附件或复杂排版需要核对官方原件。
+2. **自动离线回退**：断网、没有匹配标题或拿不到可用正文时，搜索以前同步的官方缓存和随包法规文本。同一官方文档 ID 优先使用缓存，不覆盖历史版本的不同 ID。结果区分本次官方正文、历史官方缓存与随包快照；离线命中不代表已核验现行效力。显式离线、不发请求；可按结果 ID 续读正文。用户的私有材料仍由现有文件工具在指定目录单独搜索。
+
+初始语料由 [lawtext/laws](https://github.com/lawtext/laws) 的法规文件提取，只带法规正文和必要的来源、版本元数据，不带网站、图片或旧技能的示例案例。详细来源与限制见 [语料说明](corpus/PROVENANCE.md)。

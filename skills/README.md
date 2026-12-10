@@ -1,20 +1,14 @@
-# 技能列表（规划）
+# 技能列表
 
-所有技能最终位于根包 `skills/`，由 `plugins/skills` 统一注册。
+法律工作台随套件注册以下技能：
 
-| 技能 | 用途 |
+| 用途 | 技能入口 |
 |---|---|
-| `law-intake` | 案件信息收集与缺失事实识别 |
-| `law-issue-spotting` | 争议焦点与法律问题拆解 |
-| `law-research` | 法律检索与权威来源优先 |
-| `law-source-verification` | 法条、案例、引用核验 |
-| `law-case-timeline` | 事实时间线整理 |
-| `law-deadline-calculation` | 期限计算与人工复核 |
-| `law-legal-writing` | 法律文书写作 |
-| `law-contract-review` | 合同审查 |
-| `law-document-review` | 证据与文书审阅 |
-| `law-client-interview` | 客户访谈 |
-| `law-case-summary` | 案件摘要 |
-| `law-quality-check` | 输出质量与免责声明检查 |
+| 法律咨询功能 | [`law-consultation`](<law-consultation/SKILL.md>) |
+| 合同对比审查 | [`law-contract-version-review`](<law-contract-version-review/SKILL.md>)（试用） |
+| 法律服务意见书 | [`law-legal-opinion`](<law-legal-opinion/SKILL.md>) |
+| 文书起草 | [`cn-document-drafting`](<cn-document-drafting/SKILL.md>) |
 
-当前仅有目录占位，尚未编写 `SKILL.md`。
+婚姻家事专项 [`law-family-consultation`](<law-family-consultation/SKILL.md>) 由法律咨询按需加载；咨询主技能另带[报告模板](<law-consultation/templates/consultation-report.md>)和[金额测算指引](<law-consultation/references/amounts.md>)。
+
+共用的 [`law-research`](<law-research/SKILL.md>) 提供法条检索、案例检索、类案比对和事实核验流程；这些子流程和参考归档不另计。数据源参考手册只做接入指引，商业库不会自动启用。
