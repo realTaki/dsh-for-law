@@ -32,6 +32,21 @@ test('registers ten product skills, family consultation and shared research', ()
   assert.match(skill.content, /`law_lookup`/);
 });
 
+test('routes private documents and firm records to bundled guides without assuming integrations', () => {
+  const skill = checkDefinition('law-data-sources');
+  const readGuide = path => {
+    assert.ok(skill.content.includes(`(${path})`), `Missing link to ${path}`);
+    return readFileSync(join(skill.resourceBase.path, path), 'utf8');
+  };
+  const documents = readGuide('references/document-sources.md');
+  assert.match(documents, /没有内置云资料库或知识库接口/);
+  assert.match(documents, /语义检索只用于发现片段，关键结论回读对应原文/);
+  assert.ok(documents.includes('(firm-records.md)'));
+  const firm = readGuide('references/firm-records.md');
+  assert.match(firm, /当前套件未内置这些管理功能/);
+  assert.match(firm, /先回查是否已有记录或状态是否已变，不盲目重试/);
+});
+
 test('consultation routes to family, research and formal opinion and ships report resources', () => {
   const skill = checkDefinition('law-consultation');
   for (const route of ['law-family-consultation', 'law-research', 'law-legal-opinion']) {
@@ -48,21 +63,49 @@ test('consultation routes to family, research and formal opinion and ships repor
   }
   assert.match(template, /\[法1\][\s\S]+\[案1\]/);
   assert.match(readResource('references/amounts.md'), /law_court_fees[\s\S]+preservationAmountYuan/);
+  const transcript = readResource('references/transcript-notes.md');
+  assert.match(transcript, /用户提供的可读转写稿[\s\S]+本流程不转写/);
+  assert.match(transcript, /时间戳是录音内位置，不能当作所述事件发生时间/);
   assert.match(checkDefinition('law-family-consultation').content, /婚姻家庭编解释（一）、（二）/);
 });
 
-test('bundles one research entry with four workflows, a case template and a tool roadmap', () => {
+test('shares review intake and deliverable guidance without assuming native Word output', () => {
+  const review = checkDefinition('law-contract-review');
+  const path = 'references/review-routing.md';
+  assert.ok(review.content.includes(`(${path})`));
+  const guidance = readFileSync(join(review.resourceBase.path, path), 'utf8');
+  for (const name of ['law-template-review', 'law-supplemental-agreement-review']) {
+    const skill = checkDefinition(name);
+    assert.ok(skill.content.includes(`(../law-contract-review/${path})`));
+    assert.match(guidance, new RegExp(name));
+  }
+  assert.match(guidance, /制度正文必需，参考文件可选/);
+  assert.match(guidance, /文本替代，不是 Word 原生修订留痕或批注/);
+  const opinion = checkDefinition('law-legal-opinion');
+  assert.ok(opinion.content.includes('(templates/opinion-structure.md)'));
+  assert.match(readFileSync(join(opinion.resourceBase.path, 'templates/opinion-structure.md'), 'utf8'), /明确、附条件或无法形成意见/);
+});
+
+test('bundles research workflows, a case template and a tool roadmap', () => {
   const skill = checkDefinition('law-research');
   assert.match(skill.content, /默认不启用商业数据库/);
   assert.match(skill.content, /不启动检索/);
-  const links = [...skill.content.matchAll(/\]\(([^)]+)\)/g)].map(([, path]) => path);
-  assert.deepEqual(links, [
+  const links = new Set([...skill.content.matchAll(/\]\(([^)]+)\)/g)].map(([, path]) => path));
+  const readResource = path => readFileSync(join(skill.resourceBase.path, path), 'utf8');
+  const readLinked = path => {
+    assert.ok(links.has(path), `Missing link to ${path}`);
+    return readResource(path);
+  };
+  const [articles, cases, comparison, factCheck, sources] = [
     'workflows/legal-article-retrieval.md', 'workflows/case-retrieval.md',
     'workflows/similar-case-search-compare.md', 'workflows/legal-fact-checker.md',
     'references/data-sources.md',
-  ]);
-  const readResource = path => readFileSync(join(skill.resourceBase.path, path), 'utf8');
-  const [articles, cases, comparison, factCheck, sources] = links.map(readResource);
+  ].map(readLinked);
+  assert.match(readLinked('workflows/company-research.md'), /先唯一确认主体/);
+  assert.match(readLinked('workflows/cross-jurisdiction-research.md'), /不能假定覆盖/);
+  assert.match(readLinked('workflows/administrative-penalty.md'), /不能替代处罚决定/);
+  assert.match(readLinked('workflows/practice-materials.md'), /不把文章意见写成法院规则/);
+  assert.match(comparison, /L1 单案速查[\s\S]+L2 标准类案[\s\S]+L3 深度研究/);
   assert.match(articles, /`law_lookup`[\s\S]*`offline: true`/);
   assert.match(cases, /当前会话可见且用户已授权[\s\S]*本次没有可用的案例数据库接入[\s\S]*未找到可引用的案例/);
   for (const provider of ['华宇元典', '企查查法律数据', '北大法宝', '威科先行', '聚法']) assert.ok(sources.includes(provider));
