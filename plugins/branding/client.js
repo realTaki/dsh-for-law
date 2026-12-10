@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({
   id: '@dsh-for-law/legal-suite',
   factory(require) {
-    const { createElement: h, Fragment: ReactFragment, useState, useSyncExternalStore } = require('react');
+    const { createElement: h, Fragment: ReactFragment, useEffect, useRef, useState, useSyncExternalStore } = require('react');
     const markSlot = 'sidebar.brand.mark';
     const nameSlot = 'sidebar.brand.name';
     const namespace = 'law-branding';
@@ -225,6 +225,117 @@ window.__ModuleLoader__.load({
       ctx.slots.inject(turnTailSlot, () => ctx.slots.register({ name: turnTailSlot, id: turnTailId }, TurnDiffActions));
     }
 
+    function mountSources(ctx) {
+      const id = '@dsh-for-law/legal-suite/sources';
+      const bodySlot = 'sidebar.right.pane.tab';
+      const copy = {
+        zh: {
+          title: '参考资料', cited: '正文引用', related: '其他检索结果', open: '查看原文', noLink: '无可用原文链接',
+          missing: '未找到这组参考资料。请从原会话的正文编号重新打开。',
+          law: '法规', case: '案例', policy: '政策', news: '新闻', other: '其他',
+          excerpt: '原文节选', copyExcerpt: '副本节选', snippet: '检索摘要', summary: '摘要',
+          original_read: '已读原文', offline_copy: '离线副本', search_only: '仅见检索摘要',
+          selected: '当前引用', newTab: '在新标签页或窗口打开', missingCitation: '找不到引用 [{number}]。',
+        },
+        en: {
+          title: 'Sources', cited: 'Cited sources', related: 'Other search results', open: 'Open original', noLink: 'Original link unavailable',
+          missing: 'These sources are unavailable. Reopen the citation from its original conversation.',
+          law: 'Legislation', case: 'Case', policy: 'Policy', news: 'News', other: 'Other',
+          excerpt: 'Excerpt', copyExcerpt: 'Excerpt from copy', snippet: 'Search snippet', summary: 'Summary',
+          original_read: 'Original reviewed', offline_copy: 'Offline copy', search_only: 'Search result only',
+          selected: 'Selected', newTab: 'opens in a new tab or window', missingCitation: 'Citation [{number}] was not found.',
+        },
+      };
+      for (const [locale, messages] of Object.entries(copy)) {
+        ctx.effect(() => ctx.locale.register('law-sources', locale, messages));
+      }
+      const t = ctx.locale.bind('law-sources');
+      const subscribe = notify => ctx.locale.subscribe(notify);
+      const snapshot = () => ctx.locale.getSnapshot();
+      // The native file address retains the leading slash of this virtual path.
+      const sheetId = address => typeof address === 'string'
+        ? /^dsh-resource:\/\/file\/session\/[^/]+\/\/dsh-law-sources-([0-9a-f]{32})\.law-sources$/u.exec(address)?.[1]
+        : undefined;
+      function originalUrl(value) {
+        if (typeof value !== 'string' || !/^https?:\/\//iu.test(value)) return;
+        try {
+          const parsed = new URL(value);
+          if (parsed.hostname && !parsed.username && !parsed.password) return parsed.href;
+        } catch { /* hide an invalid original link */ }
+      }
+      const css = `
+        .law-sources { box-sizing: border-box; width: 100%; height: 100%; min-height: 0; overflow: auto; padding: 16px; color: var(--dsw-alias-label-primary); font-size: var(--dsh-content-font-size-secondary, 13px); overflow-wrap: anywhere; }
+        .law-sources h2 { font-size: 1.2em; margin: 0 0 14px; }
+        .law-sources h3, .law-sources summary { font-size: 1em; font-weight: 600; margin: 0 0 8px; }
+        .law-sources summary { cursor: pointer; }
+        .law-sources ol, .law-sources ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+        .law-sources li { border: 1px solid var(--dsw-alias-border-l2); border-radius: 10px; padding: 10px 12px; background: var(--dsw-alias-bg-layer-1); }
+        .law-sources li[aria-current="true"] { border-color: var(--dsw-alias-brand-primary); box-shadow: inset 3px 0 var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-2); }
+        .law-sources h4, .law-sources p { margin: 0 0 5px; }
+        .law-sources .law-source-meta { color: var(--dsw-alias-label-secondary); font-size: 0.9em; }
+        .law-sources .law-source-text { white-space: pre-line; line-height: 1.55; }
+        .law-sources .law-source-number { color: var(--dsw-alias-brand-primary); }
+        .law-sources a { color: var(--dsw-alias-link, var(--dsw-alias-brand-primary)); text-decoration: underline; text-underline-offset: 2px; }
+        .law-sources details { margin-top: 16px; }
+      `;
+      function Card({ card, number, selected, selectedRef }) {
+        const url = originalUrl(card.url);
+        const metadata = [t(card.kind), card.publisher, card.date, t(card.coverage)].filter(Boolean).join(' · ');
+        const textLabel = card.coverage === 'search_only' ? 'snippet'
+          : card.coverage === 'offline_copy' && card.contentType === 'excerpt' ? 'copyExcerpt' : card.contentType;
+        return h('li', { ref: selected ? selectedRef : undefined, tabIndex: selected ? -1 : undefined,
+          'aria-current': selected ? 'true' : undefined },
+        h('h4', null, number && h('span', { className: 'law-source-number' }, `[${number}] `), card.title),
+        h('p', { className: 'law-source-meta' }, selected ? `${t('selected')} · ${metadata}` : metadata),
+        h('p', { className: 'law-source-text' }, h('span', { className: 'law-source-meta' }, `${t(textLabel)} · `), card.text),
+        url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer',
+          'aria-label': `${t('open')} — ${card.title} (${t('newTab')})`, title: t('newTab') }, t('open'))
+          : h('span', { className: 'law-source-meta' }, t('noLink')));
+      }
+      function SourcesPane({ useTabInfo, useProjection }) {
+        useSyncExternalStore(subscribe, snapshot);
+        const { tab } = useTabInfo();
+        const key = sheetId(tab.contentId);
+        const sheet = useProjection('lawSources', value => key ? value?.[key] : undefined);
+        const { params, revision } = tab.navigation;
+        const requested = Number.isSafeInteger(params?.line) && params.line >= 1 ? params.line : undefined;
+        const number = requested <= sheet?.cited.length ? requested : undefined;
+        const scrollport = useRef(null);
+        const selected = useRef(null);
+        const lastNavigation = useRef(null);
+        useEffect(() => {
+          if (!tab.visible || !sheet || !scrollport.current) return;
+          const navigation = `${key}:${revision}`;
+          if (lastNavigation.current === navigation) return;
+          lastNavigation.current = navigation;
+          if (!selected.current) {
+            scrollport.current.scrollTop = 0;
+            return;
+          }
+          const container = scrollport.current;
+          const card = selected.current;
+          container.scrollTop += card.getBoundingClientRect().top - container.getBoundingClientRect().top - 12;
+          card.focus({ preventScroll: true });
+        }, [key, number, revision, sheet, tab.visible]);
+        return h('section', { ref: scrollport, className: 'law-sources', 'aria-label': t('title') },
+          h('style', null, css), h('h2', null, t('title')),
+          sheet ? h(ReactFragment, null,
+            requested !== undefined && number === undefined && h('p', { className: 'law-source-meta', role: 'status' },
+              t('missingCitation', { number: requested })),
+            h('h3', null, `${t('cited')} (${sheet.cited.length})`),
+            h('ol', { role: 'list' }, sheet.cited.map((card, i) => h(Card, {
+              card, key: i, number: i + 1, selected: number === i + 1, selectedRef: selected,
+            }))),
+            sheet.related.length > 0 && h('details', null,
+              h('summary', null, `${t('related')} (${sheet.related.length})`),
+              h('ul', { role: 'list' }, sheet.related.map((card, i) => h(Card, { card, key: i })))))
+            : h('p', { className: 'law-source-meta', role: 'status' }, t('missing')));
+      }
+      ctx.effect(() => ctx.sidebarRightTabs.register({ id, kind: 'law-sources', patterns: ['dsh-law-sources-*.law-sources'],
+        canOpen: address => Boolean(sheetId(address)), title: () => t('title') }));
+      ctx.slots.inject(bodySlot, () => ctx.slots.register({ name: bodySlot, key: id }, SourcesPane));
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -260,6 +371,7 @@ window.__ModuleLoader__.load({
         const presetSlot = 'conversation.hero.agentPreset';
         ctx.slots.inject(presetSlot, () => ctx.slots.register({ name: presetSlot, priority }, () => null));
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], mountContractDiff);
+        ctx.inject(['sidebarRightTabs'], mountSources);
         ctx.slots.inject(markSlot, () => ctx.slots.inject(nameSlot, function* () {
           yield ctx.slots.register({ name: markSlot, priority }, BrandMark);
           yield ctx.slots.register({ name: nameSlot, priority }, BrandName);

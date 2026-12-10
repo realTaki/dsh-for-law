@@ -1,2 +1,7 @@
-// Host entry for the sidebar branding client plugin.
-export function apply() {}
+import { sourceProjection } from '../sources/model.js';
+
+export const inject = ['sessionProjections'];
+
+export async function apply(ctx) {
+  await ctx.sessionProjections.register(sourceProjection);
+}

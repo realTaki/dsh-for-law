@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout } from 'node:timers/promises';
 
 export const name = 'law-profile-smoke';
-export const inject = ['agentPresets', 'systemPrompt'];
+export const inject = ['agentPresets', 'systemPrompt', 'tools'];
 
 export function apply(ctx) {
   const controller = new AbortController();
@@ -26,7 +26,7 @@ async function check(ctx, signal) {
   assert(!law.broken, law.broken);
   assert.equal(law.isDefault, true);
   assert.equal((await ctx.agentPresets.resolve()).id, 'legal-workbench');
-  for (const id of ['law-templates', 'tool-web', 'tool-ask-user']) {
+  for (const id of ['law-templates', 'law-sources', 'tool-web', 'tool-ask-user']) {
     assert.equal(law.rows.find(row => row.entryId === id)?.fiberState, 2, `${id} is not Active`);
   }
   for (const id of ['legal-workbench', 'standard']) {
@@ -35,6 +35,7 @@ async function check(ctx, signal) {
       const { sections } = await ctx.systemPrompt.assemble({ scope: scope.key });
       const text = new Map(sections.map(section => [section.name, section.text]));
       const isLegal = id === 'legal-workbench';
+      assert.equal(Boolean(ctx.tools.get('law_cite_sources', scope.key)), isLegal);
       assert.equal(text.get('deployment:persona-prefix').includes('法律研究与文书辅助助手'), isLegal);
       for (const key of sectionNames) assert.equal(text.has(`dsh-for-law:${key}`), isLegal, key);
       if (isLegal) assert.match(text.get('dsh-for-law:tools'), /ask_user_question[\s\S]+web_search[\s\S]+web_fetch/);

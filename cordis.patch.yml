@@ -97,6 +97,8 @@
               sampleOverCapGlobResults: false
           - id: law-skills
             name: '@dsh-for-law/legal-suite/plugins/skills'
+          - id: law-sources
+            name: '@dsh-for-law/legal-suite/plugins/sources'
           - id: law-contracts
             name: '@dsh-for-law/legal-suite/plugins/contracts'
           - id: skill-filesystem

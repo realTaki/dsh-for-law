@@ -5,7 +5,8 @@
   "description": "A single-install DeepSeek Harness suite of legal plugins and skills.",
   "type": "module",
   "dependencies": {
-    "@playwright/mcp": "0.0.86"
+    "@playwright/mcp": "0.0.86",
+    "zod": "4.6.7"
   },
   "exports": {
     ".": "./plugins/branding/index.js",
