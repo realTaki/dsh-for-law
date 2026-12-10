@@ -106,6 +106,19 @@ test('all local Markdown links in the bundled skill tree resolve from their own 
   }
 });
 
+test('long results reuse existing delivery surfaces and short work stays in chat', () => {
+  const draft = readLinked(entry('law-drafting'), 'law-drafting/workflow/COMMON.md');
+  const policy = readLinked(entry('law-compliance'), 'law-compliance/branches/workplace-policy.md');
+  const cases = readLinked(entry('law-research'), 'law-research/workflows/similar-case-search-compare.md');
+  const version = readLinked(entry('law-contract'), 'law-contract/branches/version-diff.md');
+  for (const document of [draft, policy, cases, version, entry('law-consultation'), entry('law-workbench-tasks')]) {
+    assert.match(document.text, /`present` 交付/, document.path);
+  }
+  assert.match(version.text, /右侧对比[^。]*不在聊天重贴差异表/);
+  assert.match(policy.text, /不声称有专用制度审查按钮/);
+  assert.match(entry('law-workbench-tasks').text, /金额测算直接在对话交付/);
+});
+
 test('consultation defers family rules and ships its structured report resources', () => {
   const consultation = entry('law-consultation');
   const family = readLinked(consultation, 'law-consultation/branches/family.md', /离婚|婚姻|家事/);
