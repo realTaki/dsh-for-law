@@ -9,8 +9,8 @@ export function extractDocx(bytes) {
   let xml;
   try {
     xml = documentPart(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength), name => {
-      if (/^word\/(?:header|footer|footnotes|endnotes|comments)/.test(name)) warnings.add('未比对页眉页脚、脚注尾注或批注。');
-      if (/^word\/(?:media|embeddings)\//.test(name)) warnings.add('未比对图片或嵌入对象。');
+      if (/^word\/(?:header|footer|footnotes|endnotes|comments)/.test(name)) warnings.add('未提取页眉页脚、脚注尾注或批注。');
+      if (/^word\/(?:media|embeddings)\//.test(name)) warnings.add('未提取图片或嵌入对象。');
       if (name === 'word/numbering.xml') warnings.add('未重建 Word 自动编号；手工输入的条号保留。');
     });
   } catch { /* invalid ZIP, encoding or compressed part */ }
@@ -59,7 +59,7 @@ export function extractDocx(bytes) {
       body = true;
     }
     const revision = /^w:(?:ins|del|moveFrom|moveTo|[\w]*Change|cellIns|cellDel|cellMerge)$/.test(name);
-    if (revision) warnings.add('检测到修订标记：仅比较提取出的正文，内联删除和移出不计入正文；未比对修订历史或结构修订。');
+    if (revision) warnings.add('检测到修订标记：内联删除和移出不计入正文；未解析修订历史或结构修订。');
     const omit = /^(?:w:(?:del|moveFrom|drawing|pict|object|altChunk|txbxContent)|mc:AlternateContent|m:oMath(?:Para)?)$/.test(name);
     if (omit && !revision) warnings.add('正文含未提取的图形、公式、文本框或外部内容。');
     if (/^w:(?:numPr|sym|fldSimple|fldChar|footnoteReference|endnoteReference|vanish|webHidden)$/.test(name)) {

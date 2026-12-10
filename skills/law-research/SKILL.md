@@ -1,18 +1,19 @@
 ---
 name: law-research
-description: 法律检索统一入口：查大陆法规、案例、实务资料、行政处罚、企业主体及风险；按实际来源研究跨法域问题；核验法律文稿的事实和引用。
+description: 查法条、案例和类案、实务资料、行政处罚、企业或境外法律；逐项回核事实和引用；盘点可用数据库、知识库、办案资料和获授权的律所记录。
 ---
 
 # 法律检索
 
-按任务从本技能的资源目录读取下列子流程（它们不是独立注册的 DSH 技能）。只读必要分支；组合任务按候选发现 → 原文回读 → 比对或核验的顺序组合。用户只问能力或方法时，不启动检索。
+按任务从此入口读取下列子流程（它们不是独立注册的 DSH 技能）。只读必要分支；组合任务按候选发现 → 原文回读 → 比对或核验的顺序组合。用户只问能力或方法时，不启动检索。
 
 | 子流程 | 何时使用 |
 |---|---|
 | [legal-article-retrieval](workflows/legal-article-retrieval.md) | 查法规、定位条文、找法律依据、辨别适用版本 |
 | [case-retrieval](workflows/case-retrieval.md) | 按案号找单案，或按争点找候选案例 |
 | [similar-case-search-compare](workflows/similar-case-search-compare.md) | 从案情提取类案特征、筛选候选并对比裁判理由 |
-| [legal-fact-checker](workflows/legal-fact-checker.md) | 对文稿中的案情事实、法条、案例和引文逐项回源 |
+| [legal-fact-checker](../tasks/verification/legal-fact-checker.md) | 对文稿中的案情事实、法条、案例和引文逐项回源 |
+| [数据源](branches/data-sources.md) | 盘点可用数据库、查指定知识库或本地案卷、核对获授权的律所记录 |
 | [实务资料](workflows/practice-materials.md) | 查实务文章、操作指引、范本、机构和资源网址 |
 | [行政处罚](workflows/administrative-penalty.md) | 查处罚决定书、同类处罚、处罚事实和金额 |
 | [企业调查](workflows/company-research.md) | 先唯一确认企业，再查登记、涉诉执行或经营风险 |

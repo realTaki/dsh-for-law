@@ -1,9 +1,10 @@
 import { basename, extname } from 'node:path';
 import { extractDocx, MAX_DOCX_BYTES } from './docx.js';
 import { compareBlocks } from './diff.js';
+import { registerReview } from './review.js';
 
 export const name = 'law-contracts';
-export const inject = ['tools', 'fs', 'workingDirectory'];
+export const inject = ['tools', 'fs', 'workingDirectory', 'sessionQuery', 'commands'];
 
 const string = { type: 'string' };
 const integer = { type: 'integer' };
@@ -12,7 +13,7 @@ const side = {
   properties: { location: string, text: string },
 };
 
-async function load(ctx, path, cwd, signal) {
+export async function readDocxFile(ctx, path, cwd, signal) {
   const target = await ctx.fs.resolve(path, { cwd, signal });
   const stat = await ctx.fs.stat(target, signal);
   if (stat?.type !== 'file') throw new Error('找不到普通文件。');
@@ -21,7 +22,7 @@ async function load(ctx, path, cwd, signal) {
   const current = await ctx.fs.stat(target, signal);
   if (current?.type !== 'file' || stat.version !== current.version) throw new Error('文件读取期间发生变化，请重试。');
   signal.throwIfAborted();
-  return extractDocx(bytes);
+  return { bytes, path: ctx.fs.processPath(target) };
 }
 
 function buildPage(changes, offset) {
@@ -37,6 +38,7 @@ function buildPage(changes, offset) {
 }
 
 export function apply(ctx) {
+  registerReview(ctx, readDocxFile);
   ctx.tools.register({
     name: 'contract_diff',
     description: '本地对比同一合同的两份 DOCX 正文段落及表格段落。仅返回可定位的文本差异，不评估法律风险。不能核验版式、修订历史或嵌入附件。只在用户允许会话处理这些差异文本时调用。',
@@ -74,7 +76,7 @@ export function apply(ctx) {
       const cwd = await ctx.workingDirectory.ensure(agent, signal);
       const documents = [];
       for (const [label, path] of [['原版 A', original], ['修订版 B', revised]]) {
-        try { documents.push(await load(ctx, path, cwd, signal)); }
+        try { documents.push(extractDocx((await readDocxFile(ctx, path, cwd, signal)).bytes)); }
         catch (error) {
           signal.throwIfAborted();
           const reason = error instanceof Error ? error.message : '未知错误，请检查文件和读取权限。';

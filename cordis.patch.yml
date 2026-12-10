@@ -87,10 +87,6 @@
       name: '@dsh-for-law/legal-suite/plugins/matters'
       config: {}
 
-    - id: law-documents
-      name: '@dsh-for-law/legal-suite/plugins/documents'
-      config: {}
-
     - id: law-deadlines
       name: '@dsh-for-law/legal-suite/plugins/deadlines'
       config: {}
@@ -100,7 +96,7 @@
       config:
         id: legal-workbench
         name: 法律工作台
-        description: 法律咨询、法源核验、合同审查和文书辅助
+        description: 法律咨询、法源核验、合同审查、规章制度审查和文书辅助
         order: 10
         plugins:
           - id: law-templates
@@ -129,6 +125,8 @@
             name: '@dsh-for-law/legal-suite/plugins/consultation'
           - id: law-contracts
             name: '@dsh-for-law/legal-suite/plugins/contracts'
+          - id: law-documents
+            name: '@dsh-for-law/legal-suite/plugins/documents'
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
           - id: tool-skill

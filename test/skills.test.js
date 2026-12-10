@@ -1,121 +1,225 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { apply } from '../plugins/skills/index.js';
 
+const skillsRoot = fileURLToPath(new URL('../skills', import.meta.url));
+const registeredNames = [
+  'law-consultation', 'law-contract', 'law-drafting', 'law-compliance', 'law-research', 'law-workbench-tasks',
+];
 const definitions = [];
 apply({ skills: { register: skill => definitions.push(skill) } });
 
-function checkDefinition(name) {
+function entry(name) {
   const skill = definitions.find(skill => skill.name === name);
-  assert.ok(skill);
-  assert.equal(skill.source, 'bundled');
-  assert.equal(skill.resourceBase.kind, 'directory');
-  assert.equal(skill.path, join(skill.resourceBase.path, 'SKILL.md'));
-  assert.ok(readFileSync(skill.path, 'utf8').trimEnd().endsWith(skill.content));
-  return skill;
+  assert.ok(skill, `${name} is not registered`);
+  return { path: skill.path, text: skill.content };
 }
 
-test('registers ten product skills, family consultation and shared research', () => {
-  assert.deepEqual(definitions.map(skill => skill.name), [
-    'law-data-sources', 'law-consultation', 'law-family-consultation', 'law-similar-case-analysis',
-    'law-contract-version-review', 'law-contract-review', 'law-template-review',
-    'law-supplemental-agreement-review', 'law-policy-review', 'law-legal-opinion',
-    'cn-document-drafting', 'law-research',
-  ]);
-  for (const { name } of definitions) checkDefinition(name);
-  assert.match(checkDefinition('law-data-sources').content, /不在对话中索取密钥/);
-  assert.match(checkDefinition('law-similar-case-analysis').content, /`law-research`/);
-  const skill = checkDefinition('law-contract-version-review');
-  assert.match(skill.content, /未完成（试用）/);
-  assert.match(skill.content, /`law_lookup`/);
-});
+function markdown(path) {
+  return { path, text: readFileSync(path, 'utf8') };
+}
 
-test('routes private documents and firm records to bundled guides without assuming integrations', () => {
-  const skill = checkDefinition('law-data-sources');
-  const readGuide = path => {
-    assert.ok(skill.content.includes(`(${path})`), `Missing link to ${path}`);
-    return readFileSync(join(skill.resourceBase.path, path), 'utf8');
-  };
-  const documents = readGuide('references/document-sources.md');
-  assert.match(documents, /没有内置云资料库或知识库接口/);
-  assert.match(documents, /语义检索只用于发现片段，关键结论回读对应原文/);
-  assert.ok(documents.includes('(firm-records.md)'));
-  const firm = readGuide('references/firm-records.md');
-  assert.match(firm, /当前套件未内置这些管理功能/);
-  assert.match(firm, /先回查是否已有记录或状态是否已变，不盲目重试/);
-});
-
-test('consultation routes to family, research and formal opinion and ships report resources', () => {
-  const skill = checkDefinition('law-consultation');
-  for (const route of ['law-family-consultation', 'law-research', 'law-legal-opinion']) {
-    assert.match(skill.content, new RegExp('`' + route + '`'));
+function* walk(directory) {
+  for (const item of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, item.name);
+    if (item.isDirectory()) yield* walk(path);
+    else if (item.isFile()) yield path;
   }
-  assert.match(skill.content, /离线要求覆盖所有在线检索/);
-  const readResource = path => {
-    assert.ok(skill.content.includes(`(${path})`), `Missing link to ${path}`);
-    return readFileSync(join(skill.resourceBase.path, path), 'utf8');
+}
+
+// Resolve destinations from the containing document, not the registry's shared resource base.
+function localLinks({ path, text }) {
+  const links = [];
+  const prose = text.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, '');
+  const patterns = [
+    /\]\([ \t]*(?:<([^>\n]+)>|([^\s)]+))/g,
+    /^ {0,3}\[[^\]\n]+\]:[ \t]*(?:<([^>\n]+)>|([^\s]+))/gm,
+  ];
+  for (const pattern of patterns) {
+    for (const match of prose.matchAll(pattern)) {
+      const [, angle, bare] = match;
+      const href = angle ?? bare;
+      if (/^(?:[a-z][\w+.-]*:|\/\/|#)/i.test(href)) continue;
+      const destination = decodeURIComponent(href.split(/[?#]/, 1)[0]);
+      assert.ok(!isAbsolute(destination), `${path}: ${href} must be document-relative`);
+      const target = resolve(dirname(path), destination);
+      const within = relative(skillsRoot, target);
+      assert.ok(within !== '..' && !within.startsWith(`..${sep}`) && !isAbsolute(within), `${path}: ${href} escapes skills/`);
+      links.push({ target, line: prose.slice(prose.lastIndexOf('\n', match.index - 1) + 1).split('\n', 1)[0] });
+    }
+  }
+  return links;
+}
+
+function readLinked(document, target, cue) {
+  const path = join(skillsRoot, target);
+  const links = localLinks(document).filter(link => link.target === path);
+  assert.ok(links.length, `${relative(skillsRoot, document.path)} does not link to ${target}`);
+  if (cue) assert.ok(links.some(link => cue.test(link.line)), `No discovery cue for ${target}`);
+  return markdown(path);
+}
+
+test('registers exactly six entry points in product order, with actual paths and shared resources', () => {
+  assert.deepEqual(definitions.map(skill => skill.name), registeredNames);
+  for (const skill of definitions) {
+    assert.equal(skill.source, 'bundled');
+    assert.equal(skill.resourceBase.kind, 'directory');
+    assert.equal(resolve(skill.resourceBase.path), skillsRoot);
+    assert.equal(skill.path, join(skillsRoot, skill.name, 'SKILL.md'));
+    const source = markdown(skill.path).text;
+    const frontmatter = source.match(/^---\r?\nname: ([\w-]+)\r?\ndescription: ([^\r\n]+)\r?\n---\r?\n([\s\S]+)$/);
+    assert.ok(frontmatter, `Invalid frontmatter: ${skill.path}`);
+    const [, name, description, body] = frontmatter;
+    assert.equal(name, skill.name);
+    assert.equal(description.trim(), skill.description);
+    assert.ok(skill.content.endsWith(body.trim()), `${name}: raw body must remain unchanged after the locator`);
+    const prefix = skill.content.slice(0, -body.trim().length);
+    assert.ok(prefix.includes(`${name}/SKILL.md`), `${name}: locator must identify the loaded instruction file`);
+  }
+  const packagedEntries = [...walk(skillsRoot)].filter(path => path.endsWith(`${sep}SKILL.md`));
+  assert.deepEqual(packagedEntries.sort(), definitions.map(skill => skill.path).sort());
+});
+
+test('catalog descriptions advertise Chinese task cues before the model loads a skill', () => {
+  const cues = {
+    'law-consultation': [/咨询/, /婚姻|家事|离婚/],
+    'law-contract': [/合同/, /比对|对比|版本|改了/, /模板|模版/, /补充协议/],
+    'law-drafting': [/起草|拟写/, /意见书/, /著作权登记|软著/, /起诉状|答辩状/],
+    'law-compliance': [/制度|规章/, /员工手册|考勤|奖惩/],
+    'law-research': [/法条|法规/, /类案/, /数据库|数据源/],
+    'law-workbench-tasks': [/金额|费用|测算/, /纪要|转写/, /回核|核验|核对|事实核查/],
   };
-  const template = readResource('templates/consultation-report.md');
+  for (const { name, description } of definitions) {
+    for (const cue of cues[name]) assert.match(description, cue, name);
+  }
+});
+
+test('all local Markdown links in the bundled skill tree resolve from their own documents', () => {
+  for (const path of walk(skillsRoot)) {
+    if (!path.endsWith('.md')) continue;
+    for (const { target } of localLinks(markdown(path))) {
+      assert.ok(statSync(target, { throwIfNoEntry: false })?.isFile(), `${relative(skillsRoot, path)}: missing ${relative(skillsRoot, target)}`);
+    }
+  }
+});
+
+test('consultation defers family rules and ships its structured report resources', () => {
+  const consultation = entry('law-consultation');
+  const family = readLinked(consultation, 'law-consultation/branches/family.md', /离婚|婚姻|家事/);
+  assert.match(family.text, /婚姻家庭编解释/);
+  assert.match(consultation.text, /离线[^。\n]*在线检索/);
+  readLinked(consultation, 'tasks/calculation-and-deadlines/amounts.md');
+  readLinked(consultation, 'tasks/intake-and-analysis/transcript-notes.md');
+  const { text: template } = readLinked(consultation, 'law-consultation/templates/consultation-report.md');
   for (const heading of ['核心结论', '争点、依据与适用', '证据与材料清单', '需要补充的信息', '下一步行动', '引用与检索说明']) {
     assert.match(template, new RegExp('^## .*' + heading, 'm'));
   }
   assert.match(template, /\[法1\][\s\S]+\[案1\]/);
-  assert.match(readResource('references/amounts.md'), /law_court_fees[\s\S]+preservationAmountYuan/);
-  const transcript = readResource('references/transcript-notes.md');
-  assert.match(transcript, /用户提供的可读转写稿[\s\S]+本流程不转写/);
-  assert.match(transcript, /时间戳是录音内位置，不能当作所述事件发生时间/);
-  assert.match(checkDefinition('law-family-consultation').content, /婚姻家庭编解释（一）、（二）/);
 });
 
-test('shares review intake and deliverable guidance without assuming native Word output', () => {
-  const review = checkDefinition('law-contract-review');
-  const path = 'references/review-routing.md';
-  assert.ok(review.content.includes(`(${path})`));
-  const guidance = readFileSync(join(review.resourceBase.path, path), 'utf8');
-  for (const name of ['law-template-review', 'law-supplemental-agreement-review']) {
-    const skill = checkDefinition(name);
-    assert.ok(skill.content.includes(`(../law-contract-review/${path})`));
-    assert.match(guidance, new RegExp(name));
+test('contract entry separates the four review goals and retains the guarded tool workflows', () => {
+  const contract = entry('law-contract');
+  const branch = (name, cue) => readLinked(contract, `law-contract/branches/${name}.md`, cue);
+  const single = branch('single-contract', /单份|一份|实填/);
+  assert.match(single.text, /授权|允许|同意/);
+  assert.match(single.text, /会话/);
+  assert.match(single.text, /`contract_read\b[\s\S]+`contract_review_publish\b/);
+  for (const field of ['documentId', 'nextOffset', 'location', 'quote', 'replacement']) assert.ok(single.text.includes(field), field);
+  assert.match(single.text, /人工|手动/);
+  assert.match(single.text, /不代[^。\n]*(采纳|导出)/);
+  readLinked(single, 'law-contract/references/procurement-checklist.md');
+
+  const version = branch('version-diff', /两版|版本|比对|对比/);
+  assert.match(version.text, /试用|尚待补齐|未完成/);
+  assert.match(version.text, /授权|允许|同意/);
+  assert.match(version.text, /`contract_diff`/);
+  assert.match(version.text, /`original`[^\n]+`revised`/);
+  assert.match(version.text, /`law_lookup`/);
+  assert.match(version.text, /未读|未核/);
+
+  const template = branch('template', /模板|模版/);
+  assert.match(template.text, /基准/);
+  const supplement = branch('supplement', /补充协议/);
+  assert.match(supplement.text, /主合同/);
+  for (const document of [single, template, supplement]) {
+    const { text } = readLinked(document, 'law-contract/references/review-routing.md');
+    assert.match(text, /不(?:是|等于)[^。\n]*Word 原生/);
   }
-  assert.match(guidance, /制度正文必需，参考文件可选/);
-  assert.match(guidance, /文本替代，不是 Word 原生修订留痕或批注/);
-  const opinion = checkDefinition('law-legal-opinion');
-  assert.ok(opinion.content.includes('(templates/opinion-structure.md)'));
-  assert.match(readFileSync(join(opinion.resourceBase.path, 'templates/opinion-structure.md'), 'utf8'), /明确、附条件或无法形成意见/);
 });
 
-test('bundles research workflows, a case template and a tool roadmap', () => {
-  const skill = checkDefinition('law-research');
-  assert.match(skill.content, /默认不启用商业数据库/);
-  assert.match(skill.content, /不启动检索/);
-  const links = new Set([...skill.content.matchAll(/\]\(([^)]+)\)/g)].map(([, path]) => path));
-  const readResource = path => readFileSync(join(skill.resourceBase.path, path), 'utf8');
-  const readLinked = path => {
-    assert.ok(links.has(path), `Missing link to ${path}`);
-    return readResource(path);
-  };
-  const [articles, cases, comparison, factCheck, sources] = [
-    'workflows/legal-article-retrieval.md', 'workflows/case-retrieval.md',
-    'workflows/similar-case-search-compare.md', 'workflows/legal-fact-checker.md',
-    'references/data-sources.md',
-  ].map(readLinked);
-  assert.match(readLinked('workflows/company-research.md'), /先唯一确认主体/);
-  assert.match(readLinked('workflows/cross-jurisdiction-research.md'), /不能假定覆盖/);
-  assert.match(readLinked('workflows/administrative-penalty.md'), /不能替代处罚决定/);
-  assert.match(readLinked('workflows/practice-materials.md'), /不把文章意见写成法院规则/);
-  assert.match(comparison, /L1 单案速查[\s\S]+L2 标准类案[\s\S]+L3 深度研究/);
-  assert.match(articles, /`law_lookup`[\s\S]*`offline: true`/);
-  assert.match(cases, /当前会话可见且用户已授权[\s\S]*本次没有可用的案例数据库接入[\s\S]*未找到可引用的案例/);
-  for (const provider of ['华宇元典', '企查查法律数据', '北大法宝', '威科先行', '聚法']) assert.ok(sources.includes(provider));
-  assert.match(sources, /本页是接入手册，不是运行配置/);
-  assert.match(comparison, /templates\/case-report\.md/);
-  assert.match(factCheck, /与原文不符.*未核验/);
-  const report = readResource('templates/case-report.md');
-  const roadmap = readResource('references/tooling.md');
-  assert.deepEqual(report.match(/^## .+$/gm), [
+test('workplace policy branch keeps DOCX scope, consent, and quote verification safeguards', () => {
+  const branch = readLinked(entry('law-compliance'), 'law-compliance/branches/workplace-policy.md', /员工手册|制度|规章/);
+  assert.match(branch.text, /同意|授权/);
+  assert.match(branch.text, /仅本地|不出机/);
+  assert.match(branch.text, /`policy_review_read`[\s\S]+`policy_review_report`/);
+  assert.match(branch.text, /`snapshot`/);
+  assert.match(branch.text, /DOCX/);
+  assert.match(branch.text, /未见材料[^。\n]*待核|缺[^。\n]*待核/);
+  assert.match(branch.text, /不[^。\n]*宣称合规/);
+  const checklist = readLinked(branch, 'law-compliance/references/workplace-policy.md');
+  for (const cue of [/员工手册/, /考勤/, /奖惩/]) assert.match(checklist.text, cue);
+});
+
+test('drafting defers document selection and formal opinion to separate resources, and shares fact checks', () => {
+  const drafting = entry('law-drafting');
+  const catalog = readLinked(drafting, 'law-drafting/CATALOG.md');
+  const [ordinary, elementBased] = catalog.text.split(/^## 要素式文书/m);
+  assert.match(ordinary, /^\| 劳动仲裁申请书 \|/m);
+  assert.match(elementBased, /^\| 房屋租赁合同纠纷起诉状 \|\s*\|\s*\|$/m);
+  const documents = readLinked(drafting, 'law-drafting/branches/document-drafting.md', /文书|起诉状|软著/);
+  readLinked(documents, 'law-drafting/CATALOG.md');
+  assert.match(documents.text, /要素式[^。\n]*没有匹配模板/);
+  const opinion = readLinked(drafting, 'law-drafting/branches/legal-opinion.md', /意见书/);
+  assert.match(readLinked(opinion, 'law-drafting/templates/opinion-structure.md').text, /附条件/);
+  readLinked(drafting, 'tasks/verification/legal-fact-checker.md');
+});
+
+test('research defers workflows, source setup, and case-report resources', () => {
+  const research = entry('law-research');
+  const workflow = (name, cue) => readLinked(research, `law-research/workflows/${name}.md`, cue);
+  assert.match(research.text, /不[^。\n]*启用商业数据库|商业[^。\n]*默认不/);
+  assert.match(research.text, /不[^。\n]*启动检索/);
+  readLinked(research, 'tasks/verification/legal-fact-checker.md');
+  assert.match(workflow('legal-article-retrieval', /法规|法条|条文/).text, /`law_lookup`[\s\S]*`offline: true`/);
+  assert.match(workflow('case-retrieval', /案例|案号/).text, /授权/);
+  const comparison = workflow('similar-case-search-compare', /类案/);
+  assert.match(comparison.text, /L1\b[\s\S]+L2\b[\s\S]+L3\b/);
+  assert.match(comparison.text, /反例|反向/);
+  assert.match(comparison.text, /回读|原文/);
+  const report = readLinked(comparison, 'law-research/templates/case-report.md');
+  assert.deepEqual(report.text.match(/^## .+$/gm), [
     '## 一、检索说明', '## 二、争议焦点', '## 三、风险提示', '## 四、总结',
   ]);
+  assert.match(workflow('company-research').text, /唯一确认主体/);
+  assert.match(workflow('cross-jurisdiction-research').text, /不能假定覆盖/);
+  assert.match(workflow('administrative-penalty').text, /不能替代处罚决定/);
+  assert.match(workflow('practice-materials').text, /不把文章意见写成法院规则/);
+  const sources = readLinked(research, 'law-research/branches/data-sources.md', /接入|数据源|数据库/);
+  assert.match(sources.text, /凭据|密钥/);
+  const documents = readLinked(sources, 'law-research/references/document-sources.md');
+  assert.match(documents.text, /没有内置[^。\n]*知识库/);
+  assert.match(documents.text, /回读[^。\n]*原文/);
+  const firm = readLinked(sources, 'law-research/references/firm-records.md');
+  assert.match(firm.text, /未内置/);
+  assert.match(firm.text, /不盲目重试/);
+  readLinked(documents, 'law-research/references/firm-records.md');
+  const providers = markdown(join(skillsRoot, 'law-research/references/data-sources.md')).text;
+  for (const provider of ['华宇元典', '企查查法律数据', '北大法宝', '威科先行', '聚法']) assert.ok(providers.includes(provider));
+  const roadmap = markdown(join(skillsRoot, 'law-research/references/tooling.md')).text;
   assert.match(roadmap, /`case_search`[\s\S]+`case_get`/);
+});
+
+test('workbench routes each supporting task to one shared resource without registering another skill', () => {
+  const workbench = entry('law-workbench-tasks');
+  const amounts = readLinked(workbench, 'tasks/calculation-and-deadlines/amounts.md', /金额|时限|费用|期限/);
+  assert.match(amounts.text, /law_court_fees[\s\S]+preservationAmountYuan/);
+  const transcript = readLinked(workbench, 'tasks/intake-and-analysis/transcript-notes.md', /转写|纪要/);
+  assert.match(transcript.text, /不转写/);
+  assert.match(transcript.text, /时间戳[^。\n]*录音[^。\n]*事件/);
+  const factCheck = readLinked(workbench, 'tasks/verification/legal-fact-checker.md', /核验|核对|核查/);
+  assert.match(factCheck.text, /与原文不符.*未核验/);
+  readLinked(factCheck, 'law-research/references/citation-scan.md');
 });
