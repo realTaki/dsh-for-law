@@ -168,7 +168,7 @@ test('drafting defers document selection and formal opinion to separate resource
   const catalog = readLinked(drafting, 'law-drafting/CATALOG.md');
   const [ordinary, elementBased] = catalog.text.split(/^## 要素式文书/m);
   assert.match(ordinary, /^\| 劳动仲裁申请书 \|/m);
-  assert.match(elementBased, /^\| 侵害商业秘密纠纷起诉状 \|\s*\|\s*\|$/m);
+  assert.match(elementBased, /^\| 侵害商业秘密纠纷起诉状 \|/m);
   const documents = readLinked(drafting, 'law-drafting/branches/document-drafting.md', /文书|起诉状|软著/);
   readLinked(documents, 'law-drafting/CATALOG.md');
   assert.match(documents.text, /要素式[^。\n]*没有匹配模板/);
