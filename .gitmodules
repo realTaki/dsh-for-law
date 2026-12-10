@@ -1,0 +1,6 @@
+[submodule "optional-connectors/yuandian"]
+	path = optional-connectors/yuandian
+	url = https://github.com/yuandian-ailaw/yuandian_dsh_plugin.git
+[submodule "optional-connectors/qcc-legal"]
+	path = optional-connectors/qcc-legal
+	url = https://github.com/duhu2000/qcc-mcp-legal-oauth.git

@@ -1,11 +1,12 @@
 # Legal Suite 目录约定
 
-本仓库只有一个可安装的 npm 包：根目录的 `package.json`。内部业务插件是根包的子路径模块，侧栏品牌插件使用根包入口，技能是根包携带的资源；不需要逐个安装，也不使用 pnpm workspace 拆成多个独立包。
+本项目只维护一个可安装的 npm 包：根目录的 `package.json`。内部业务插件是根包的子路径模块，侧栏品牌插件使用根包入口，技能是根包携带的资源。`optional-connectors/` 里的上游插件是单独安装的 Git 子模块，不是根包的依赖或 pnpm workspace 成员。
 
 ```text
 dsh-for-law/
 ├── package.json                 # 唯一包清单、exports、files、bundle 声明
-├── cordis.patch.yml             # 唯一总装载清单：一次启用全部插件与预设
+├── cordis.patch.yml             # 套件自带插件与预设的装载清单
+├── optional-connectors/         # 上游 Git 子模块，不随套件安装或启用
 ├── README.md
 ├── locale/                      # bundle 显示信息，按需添加 zh.json / en.json
 ├── plugins/                     # 每个子目录是一个 Cordis 插件，不是独立包
@@ -31,7 +32,7 @@ dsh-for-law/
 
 1. **只保留根 `package.json`。** `plugins/*` 与 `skills/*` 内不再放 `package.json`。
 2. **插件通过子路径导出。** 例如 `@dsh-for-law/legal-suite/plugins/research` 映射到 `plugins/research/index.js`。
-3. **根 patch 统一挂载。** 新增插件时同时添加导出规则和 patch 行；安装根目录即可得到全部能力。
+3. **根 patch 声明套件自带插件和所需的 DSH 内置插件。** 新增套件内部插件时同步更新导出规则和 patch；可选的第三方数据插件不加进根 patch。
 4. **技能由 `plugins/skills` 注册。** 不使用只扫描当前项目的 `.agents/skills`，否则别人安装 bundle 后技能不会随包过去。
 5. **`files` 是分发边界。** Git 安装与 npm 发布都按它确定包内容；新增运行时目录必须同步更新。
 6. **真实案件材料不放包内。** 运行数据写入使用者的 `.local/cases` 或其他明确配置的数据目录，绝不写进插件安装目录。
@@ -109,6 +110,17 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 [合同版本对比审查技能](skills/law-contract-version-review/SKILL.md)和 `contract_diff` 随法律工作台注册。将两份 DOCX 放在会话工作目录，明确原版 A 和修订版 B，并确认允许当前会话处理差异节选。对比完成后，点回复下方的「在右侧查看合同对比」，并排核对有变化的段落和表格单元格，无需展开执行过程（此界面由 `law-branding` 加载）。长结果按页返回；多个结果会标明文件对和本次显示的范围。续读期间不要替换源文件；刷新页面后可从原回复重新打开。
 
 比对在 Host 内执行，不联网、不改原件、不接 Alpha；**返回的差异节选会进入会话记录、也可能发送给当前模型**。需要法律判断时另外指定审查立场；有具体法律问题时按技能流程核验公开法源，不提交合同内容。试用版不对照 Word 全文版式、自动编号、修订历史、批注或嵌入附件，暂不支持 PDF、OCR 或专用对照报告导出。
+
+## 可选数据插件：默认不装、不启用
+
+| 插件 | 上游与锁定版本 | DSH 安装包 |
+|---|---|---|
+| 华宇元典法律数据 | [元典官方仓库](https://github.com/yuandian-ailaw/yuandian_dsh_plugin) · `v0.1.10` | `huayu-yuandian-legal-data@0.1.10` |
+| 企查查法律数据 | [DSH 插件上游仓库](https://github.com/duhu2000/qcc-mcp-legal-oauth) · `v0.1.5` | `qcc-dsh-mcp-legal-oauth@0.1.5` |
+
+根套件不安装、加载或分发这两个插件。维护者要查看某个版本源码时，在仓库根目录按需获取对应子模块，例如 `git submodule update --init -- optional-connectors/yuandian`（企查查路径为 `optional-connectors/qcc-legal`）。主仓库只记录上游 URL 和固定提交，取出源码不会启用插件。
+
+实际使用时，在 `law` profile 的「插件 → 添加插件」单独安装选中的上游发布包或可信制品，按上游说明授权；不用时可在该 profile 停用。若要撤销授权，先走上游的断开或撤销流程。安装前核对 DSH 兼容性：元典上游声明覆盖 `0.2.2-rc.5`；企查查 `0.1.5` 上游验证基线为 `0.2.0-rc.2`，本项目未验证 `0.2.2-rc.5`，遇到版本拦截不要强制启用。
 
 ## 中国大陆法律检索
 
