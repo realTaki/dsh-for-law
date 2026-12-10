@@ -86,34 +86,34 @@
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 侵害商业秘密纠纷起诉状 | | |
-| 侵害植物新品种权纠纷起诉状 | | |
-| 商标撤销复审行政纠纷起诉状 | | |
-| 商标无效行政纠纷起诉状 | | |
-| 专利申请驳回复审行政纠纷起诉状 | | |
-| 专利无效行政纠纷起诉状 | | |
-| 侵害外观设计专利权纠纷民事起诉状 | | |
-| 侵害发明专利权纠纷民事起诉状 | | |
-| 商标申请驳回复审行政纠纷起诉状 | | |
-| 不正当竞争纠纷民事起诉状 | | |
-| 侵害商标权纠纷起诉状 | | |
-| 侵害著作权及邻接权纠纷民事起诉状 | | |
+| 侵害商业秘密纠纷起诉状 | | [侵害商业秘密纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/trade-secret/TEMPLATE.md) |
+| 侵害植物新品种权纠纷起诉状 | | [侵害植物新品种权纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/plant-variety/TEMPLATE.md) |
+| 商标撤销复审行政纠纷起诉状 | | [商标撤销复审行政纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/trademark-revocation-admin/TEMPLATE.md) |
+| 商标无效行政纠纷起诉状 | | [商标无效行政纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/trademark-invalidation-admin/TEMPLATE.md) |
+| 专利申请驳回复审行政纠纷起诉状 | | [专利申请驳回复审行政纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/patent-rejection-admin/TEMPLATE.md) |
+| 专利无效行政纠纷起诉状 | | [专利无效行政纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/patent-invalidation-admin/TEMPLATE.md) |
+| 侵害外观设计专利权纠纷民事起诉状 | | [侵害外观设计专利权纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/design-patent/TEMPLATE.md) |
+| 侵害发明专利权纠纷民事起诉状 | | [侵害发明专利权纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/invention-patent/TEMPLATE.md) |
+| 商标申请驳回复审行政纠纷起诉状 | | [商标申请驳回复审行政纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/trademark-rejection-admin/TEMPLATE.md) |
+| 不正当竞争纠纷民事起诉状 | | [不正当竞争纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/unfair-competition/TEMPLATE.md) |
+| 侵害商标权纠纷起诉状 | | [侵害商标权纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/trademark-infringement/TEMPLATE.md) |
+| 侵害著作权及邻接权纠纷民事起诉状 | | [侵害著作权及邻接权纠纷起诉状模板（法〔2025〕82号）](documents/structured/ip/copyright-infringement/TEMPLATE.md) |
 
 ### 海事海商类起诉状（2 项）
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 海上、通海水域货运代理合同纠纷民事起诉状 | | |
-| 海上、通海水域人身损害责任纠纷起诉状 | | |
+| 海上、通海水域货运代理合同纠纷民事起诉状 | | [海事货运代理合同纠纷起诉状模板（法〔2025〕82号）](documents/structured/maritime/freight-forwarding/TEMPLATE.md) |
+| 海上、通海水域人身损害责任纠纷起诉状 | | [海事人身损害责任纠纷起诉状模板（法〔2025〕82号）](documents/structured/maritime/personal-injury/TEMPLATE.md) |
 
 ### 刑事自诉类文书（4 项）
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
-| 诽谤案刑事（附带民事）自诉状 | | |
-| 侮辱案刑事（附带民事）自诉状 | | |
-| 拒不执行判决、裁定案刑事（附带民事）自诉状 | | |
-| 重婚案刑事（附带民事）自诉状 | | |
+| 诽谤案刑事（附带民事）自诉状 | | [诽谤案刑事自诉状模板（法〔2025〕82号）](documents/structured/criminal-private/defamation/TEMPLATE.md) |
+| 侮辱案刑事（附带民事）自诉状 | | [侮辱案刑事自诉状模板（法〔2025〕82号）](documents/structured/criminal-private/insult/TEMPLATE.md) |
+| 拒不执行判决、裁定案刑事（附带民事）自诉状 | | [拒执案刑事自诉状模板（法〔2025〕82号）](documents/structured/criminal-private/refusal-to-execute/TEMPLATE.md) |
+| 重婚案刑事（附带民事）自诉状 | | [重婚案刑事自诉状模板（法〔2025〕82号）](documents/structured/criminal-private/bigamy/TEMPLATE.md) |
 
 ### 执行相关文书（4 项）
 
