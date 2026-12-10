@@ -13,6 +13,8 @@
     "./icon": "./plugins/branding/icon.svg",
     "./package.json": "./package.json",
     "./plugins/*": "./plugins/*/index.js",
+    "./plugins/auto-update/locale/*.json": "./plugins/auto-update/locale/*.json",
+    "./plugins/auto-update/icon": "./plugins/auto-update/icon.svg",
     "./locale/*.json": "./locale/*.json"
   },
   "files": [

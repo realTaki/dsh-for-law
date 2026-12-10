@@ -48,6 +48,10 @@
     - id: law-branding
       name: '@dsh-for-law/legal-suite'
 
+    - id: law-auto-update
+      name: '@dsh-for-law/legal-suite/plugins/auto-update'
+      disabled: true
+
     - id: law-core
       name: '@dsh-for-law/legal-suite/plugins/core'
       config: {}

@@ -20,6 +20,19 @@ plugin_manager
 
 安装会执行 Host 插件代码，应按 DSH 的正常权限与构建脚本审批流程操作。
 
+## 自动更新法律套件（可选）
+
+1. 在支持 Git bundle 更新的 DSH（本实现按 `0.2.2-rc.5` 的接口开发）中，用「插件 → 添加插件」安装一个**已经包含更新器**的可信版本。安装地址形如 `git+https://github.com/realTaki/dsh-for-law.git#<40 位提交 SHA>`，请先把占位符替换为该 GitHub Release 对应的实际提交。旧版本若用分支、标签或本地链接安装，请先记录当前配置，再用 DSH 插件管理器移除旧包并按 SHA 重新安装；无需修改 profile 清单。
+2. 在「插件 → 法律套件」详情里，手动开启「法律套件自动更新」（`law-auto-update`）。默认关闭；开启表示信任本仓库未来的发布，允许 DSH 安装并加载其 Host 代码，不逐次确认。不希望无人值守安装时请保持关闭。
+3. 启用约 5 分钟后首次检查，之后每 6 小时检查一次。只读 GitHub 标为 latest 的正式 Release；只更新版本号更高的 `@dsh-for-law/legal-suite`，不会跟踪 `main`，也不会更新其他 bundle。版本号来自 Release 的 `vX.Y.Z`（也接受 `X.Y.Z`）标签，并与对应提交的根包清单核对；安装地址始终锁定到完整 SHA。检查不发送案卷或会话数据。
+4. 检查和更新结果见 DSH Host 日志中的 `[law-auto-update]`（从终端启动 Host 时可直接看终端输出），不弹通知。若提示需要重启，更新器会暂停到下次启动，不会自行重启。如果 DSH 拒绝不兼容的版本、要求批准新的构建脚本，或恢复旧版本失败，请用插件管理器检查；更新器不会替你批准或强行安装。关掉开关可停止后续检查，不会中断已交给 DSH 的安装或回滚。
+
+### 私有 GitHub 仓库
+
+如果匿名访问仓库返回 404，请先确认仓库地址和权限。私库需要给启动 DSH Host 的进程传入 `DSH_FOR_LAW_GITHUB_TOKEN`：使用只授权给 `realTaki/dsh-for-law` 的 GitHub fine-grained token，并授予 **Contents: Read-only**。不要把令牌写进仓库、插件设置或对话。公开仓库无需此变量。
+
+更新器只把该令牌发送给本仓库的 GitHub API，用于查询 Release、标签和清单，不写进安装地址。私库的下载仍须由运行 DSH 的机器配置可非交互使用的 Git 凭据；如果靠 SSH，可从 `git+ssh://git@github.com/realTaki/dsh-for-law.git#<40 位提交 SHA>` 安装，后续更新会沿用 SSH。开关开启不代表凭据有效；首次检查后查看 Host 日志确认。
+
 ## 新增插件 checklist
 
 1. 新建 `plugins/<id>/index.js`，不创建子包清单。
@@ -39,3 +52,5 @@ plugin_manager
 ## 发布注意
 
 `private: true` 不妨碍本地目录或 Git 安装，但会阻止直接发布 npm；如需公开发布，再移除该字段并配置包名与版本策略。`files` 同时服务于 npm 打包与 Git 依赖的打包结果，不能只验证 Git 工作区而忽略实际包内容。
+
+要让更新器发现新版本，先把根 `package.json` 的 `version` 升为更高的稳定版本并提交，验证测试和打包内容，再给该提交打相同版本的标签（如 `v0.1.1`）并发布 GitHub Release。确认该 Release 被标为 latest、不是草稿或预发布。仅推送分支或标签不会触发更新；发布后不要移动标签。
