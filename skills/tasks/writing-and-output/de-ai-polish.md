@@ -2,7 +2,7 @@
 
 > 完整迁移自 `skillhub/056--de-ai-polish`（含全部 5 份参考指南、质量评分配置与 7 个交付门禁脚本，位于 `de-ai-polish/` 目录）。
 > 按需读取：[污染模式库](de-ai-polish/references/pollution-patterns.md)、[表达改写库](de-ai-polish/references/expression-transformations.md)、[句式节奏指南](de-ai-polish/references/sentence-rhythm-guide.md)、[个人风格指南](de-ai-polish/references/personal-style-guide.md)、[质量评分标准](de-ai-polish/references/quality-scoring.md)。
-> 对话交付原则：对话中只汇报修改要点摘要与门禁结果，完整修订稿写入独立文件或原稿副本。
+> 对话交付原则：只读诊断直接在对话中给重点；完整修订稿另存为新版本，复核后用 `present` 交付，对话只汇报修改要点及实际门禁结果，不覆盖源稿。
 
 # De AI Polish
 
@@ -31,12 +31,8 @@
 
 ## 使用模式
 
-```text
-/de-ai-polish detect @article.md   # 只检测并给出 finding
-/de-ai-polish fix @article.md      # 在原文件上修订并执行交付门禁
-```
-
-`detect` 只读，不生成快照或修改文件。`fix` 必须执行完整工作流。
+- 只做诊断（`detect`）：「看一下这篇文稿哪里像 AI 写的。」只读，直接在对话中给发现，不生成快照或修改文件。
+- 修订稿（`fix`）：「把这篇文稿润色一版，保留原稿。」以源稿为只读基线新建候选稿，仅修改候选稿，执行下文完整工作流。
 
 ## 按需读取参考资料
 
@@ -44,7 +40,7 @@
 - 决定删、合并、恢复列举或重建句子：读取 `de-ai-polish/references/expression-transformations.md`。
 - 处理连续短段、隐藏列表和功能性排比：读取 `de-ai-polish/references/sentence-rhythm-guide.md`。
 - 使用作者样本或本机私有 anchor：读取 `de-ai-polish/references/personal-style-guide.md`。
-- 选择本机私有 anchor：先读取 `assets/local-voice-anchors/config.json`；用户明确给出 ID 时使用该 ID，否则只在用户已经选择 `local_anchor` 时读取 `default_voice_anchor_id`。随后读取同目录下 `<voice_anchor_id>.md`。整个目录只存本机材料，并由项目 `.gitignore` 排除。
+- 本机私有 anchor 不随包提供。仅在用户选择并授权读取实际目录时，按该目录的 `assets/local-voice-anchors/config.json`（或用户提供的配置）查找显式 ID 或 `default_voice_anchor_id`，再读对应 `<voice_anchor_id>.md`。未提供可访问配置时按下文回退。
 - 交付评分：读取 `de-ai-polish/references/quality-scoring.md`。
 
 不要一次加载无关参考文件。`SKILL.md` 负责流程，细节以对应 reference 为准。
@@ -306,10 +302,10 @@ python3 de-ai-polish/scripts/semantic_repetition_gate.py \
 
 ### Step 8：标点修正
 
-只在正文改写完成后运行：
+只在正文改写完成后对候选稿运行；不要传入源稿路径：
 
 ```bash
-python3 de-ai-polish/scripts/fix_punctuation.py <文件路径>
+python3 de-ai-polish/scripts/fix_punctuation.py <候选稿.md>
 ```
 
 脚本必须跳过 YAML、代码块、行内代码、URL、Markdown 链接和 Markdown 图片整行。图片行发生任何变化都视为失败。

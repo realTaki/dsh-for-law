@@ -232,6 +232,16 @@ test('workbench routes each supporting task to one shared resource without regis
   const transcript = readLinked(workbench, 'tasks/intake-and-analysis/transcript-notes.md', /转写|纪要/);
   assert.match(transcript.text, /不转写/);
   assert.match(transcript.text, /时间戳[^。\n]*录音[^。\n]*事件/);
+  const intake = readLinked(workbench, 'tasks/intake-and-analysis/matter-intake.md', /接案/);
+  assert.match(intake.text, /对话直接提醒紧急事项/);
+  assert.doesNotMatch(intake.text, /\/legal-clinic:deadlines/);
+  const table = readLinked(workbench, 'tasks/intake-and-analysis/tabular-review.md', /表格/);
+  assert.match(table.text, /默认一个本地 `\.xlsx`/);
+  assert.match(table.text, /不自动上传或同步/);
+  const polish = readLinked(workbench, 'tasks/writing-and-output/de-ai-polish.md', /润色/);
+  assert.match(polish.text, /仅修改候选稿/);
+  const summary = readLinked(workbench, 'tasks/writing-and-output/stakeholder-summary.md', /业务|客户/);
+  assert.match(summary.text, /不发送、不代审批/);
   const factCheck = readLinked(workbench, 'tasks/verification/legal-fact-checker.md', /核验|核对|核查/);
   assert.match(factCheck.text, /与原文不符.*未核验/);
   readLinked(factCheck, 'law-research/references/citation-scan.md');

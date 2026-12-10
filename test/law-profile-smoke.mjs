@@ -144,8 +144,10 @@ async function checkSkillResources(ctx, signal, skillsRoot) {
     }
     const drafting = await load('law-drafting');
     const catalog = await follow(drafting, 'CATALOG.md');
-    assert.match(catalog.text, /民事答辩状\(一审\)\s*\|\s*\|\s*\|/);
-    const guide = await follow(catalog, 'documents/ordinary/ip-registration/software-copyright/GUIDE.md');
+    const softwareGuide = 'documents/ordinary/ip-registration/software-copyright/GUIDE.md';
+    const softwareRow = catalog.text.split('\n').find(line => line.includes('| 软件著作权登记材料 |'));
+    assert.ok(softwareRow?.trimEnd().endsWith(`](${softwareGuide}) | |`), 'software copyright should have a guide but no template');
+    const guide = await follow(catalog, softwareGuide);
     assert.match(guide.text, /先列收录计划，不直接生成/);
 
     const tasks = await load('law-workbench-tasks');

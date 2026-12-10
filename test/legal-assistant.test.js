@@ -40,9 +40,14 @@ test('registers five ordered literal prompt sections and owns their disposal', (
     assert.ok(!promptSkills.has(name), `Prompt still directs the agent to retired skill ${name}`);
   }
   assert.match(workspace, /自然语言/);
+  assert.match(workspace, /接案材料、多文档表格审阅、业务或客户版摘要、去 AI 味润色/);
   assert.match(workspace, /具体文书[^。\n]*文书目录/);
   assert.match(identity, /法律判断和授权决定留给用户/);
   const behavior = sections.get('dsh-for-law:behavior').text;
+  assert.match(behavior, /对话沟通，右侧看成果/);
+  assert.match(behavior, /用户明确要求贴全文或不生成文件时照办/);
+  assert.match(tools, /用 `present` 交付[^]*本轮结束后显示/);
+  assert.match(tools, /中途要先请用户查看再作答时，给获准的真实文件链接/);
   assert.match(behavior, /用当前会话可用且获准的工具自行完成/);
   assert.match(behavior, /不要让用户打开终端、复制粘贴命令、运行脚本或安装依赖/);
   assert.match(behavior, /工具不可用、权限不足或材料缺失时，继续完成不受影响的部分/);
