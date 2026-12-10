@@ -45,6 +45,33 @@
   disabled: true
 
 - insert:
+    # Official Computer Use composition, limited to macOS Hosts and PTC sessions.
+    - id: cua-provider-registry
+      name: '@deepseek-ai/dsh-computer-use'
+      disabled: !!js process.platform !== 'darwin'
+    - id: cua
+      name: '@deepseek-ai/dsh-experimental-cua-macos'
+      disabled: !!js process.platform !== 'darwin'
+      config:
+        agentPreset: ptc
+    - id: ui-cua
+      name: '@deepseek-ai/dsh-cua'
+      disabled: !!js process.platform !== 'darwin'
+
+    # Official Voice Input composition. First-run model setup is user-initiated.
+    - id: speech-to-text
+      name: '@deepseek-ai/dsh-experimental-speech-to-text'
+      config:
+        defaultProvider: sensevoice-local
+    - id: speech-to-text-sensevoice
+      name: '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice'
+      config:
+        dataRoot: !!js dshHomePath('speech-to-text', 'sensevoice')
+    - id: api-speech-to-text
+      name: '@deepseek-ai/dsh-experimental-api-speech-to-text'
+    - id: ui-voice-input
+      name: '@deepseek-ai/dsh-experimental-client-ui-voice-input'
+
     - id: law-branding
       name: '@dsh-for-law/legal-suite'
 
