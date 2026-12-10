@@ -21,12 +21,14 @@ window.__ModuleLoader__.load({
     const diffTabId = '@dsh-for-law/legal-suite/contract-diff';
     const diffBodySlot = 'sidebar.right.pane.tab';
     const toolSlot = 'tool.call.toolview';
+    const turnTailSlot = 'conversation.chat.turnTail';
+    const turnTailId = '@dsh-for-law/legal-suite/contract-diff-action';
     const diffCopy = {
       en: {
         title: 'Contract diff', preparing: 'Preparing comparison…', running: 'Comparing documents…',
         failed: 'Comparison failed.', stopped: 'Comparison interrupted.', noPreview: 'No comparison preview is available.',
         open: 'Open', openLabel: 'Open contract diff in right sidebar', openFailed: 'Could not open the comparison. Try again in this session.',
-        reopen: 'Open a comparison from its tool result in this conversation.',
+        pair: '{index}. {original} → {revised}', reopen: 'Open a comparison from its reply in this conversation.',
         original: 'Original', revised: 'Revised', changes: 'Changes', preview: 'Showing {start}–{end} of {total} changes',
         more: 'More changes are available. Ask for the next page in this conversation.',
         none: 'No text changes found.', warnings: 'Comparison limitations',
@@ -37,7 +39,7 @@ window.__ModuleLoader__.load({
         title: '合同对比', preparing: '正在准备对比…', running: '正在对比文档…',
         failed: '对比失败。', stopped: '对比已中断。', noPreview: '没有可用的对比预览。',
         open: '在右侧查看', openLabel: '在右侧查看合同对比', openFailed: '无法打开对比。请在此会话中重试。',
-        reopen: '请从此会话中的工具结果打开一项对比。',
+        pair: '{index}. {original} → {revised}', reopen: '请从此会话的比对回复下方打开一项对比。',
         original: '原稿', revised: '修订稿', changes: '变更', preview: '显示 {total} 处变更中的第 {start}–{end} 处',
         more: '还有更多变更。可在此会话中请求查看下一页。',
         none: '未发现文本变更。', warnings: '比较范围与限制',
@@ -51,6 +53,15 @@ window.__ModuleLoader__.load({
       .law-diff-error { color: var(--dsw-alias-state-error-primary); overflow-wrap: anywhere; }
       .law-diff-open { border: none; border-radius: 999px; padding: 4px 10px; background: var(--dsw-alias-button-floating-fill); color: var(--dsw-alias-label-primary); font: inherit; cursor: pointer; }
       .law-diff-open:hover { background: var(--dsw-alias-button-floating-hover); }
+    `;
+    const diffReplyCss = `${diffToolCss}
+      .law-diff-reply { display: grid; gap: 8px; margin-block: 8px; }
+      .law-diff-reply-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+      .law-diff-reply-context { min-width: 0; overflow-wrap: anywhere; }
+      .law-diff-reply .law-diff-open { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; max-width: 100%; padding: 6px 12px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); font-weight: 600; text-align: start; }
+      .law-diff-reply .law-diff-open:hover { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-brand-primary); }
+      .law-diff-reply .law-diff-open:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+      .law-diff-reply svg { flex: none; }
     `;
     const diffPaneCss = `${mutedCss}
       .law-diff-pane { box-sizing: border-box; height: 100%; overflow: auto; padding: 16px; color: var(--dsw-alias-label-primary); font-size: var(--dsh-content-font-size-secondary, 13px); line-height: 1.55; overflow-wrap: anywhere; }
@@ -105,9 +116,60 @@ window.__ModuleLoader__.load({
           ? type : !before ? 'added' : !after ? 'deleted' : 'modified');
       const filename = path => path.split(/[\\/]/).pop() || path;
 
+      function OpenDiffButton({ sessionId, diff, inReply, description }) {
+        const [openFailed, setOpenFailed] = useState(false);
+        function open() {
+          // The controller targets the mounted session, not the originating row.
+          if (!sessionId || sidebarRight.mounted.getSnapshot() !== sessionId) {
+            setOpenFailed(true);
+            return;
+          }
+          try {
+            sidebarRight.openTab(diffKind, { params: { sessionId, diff } });
+            setOpenFailed(false);
+          } catch {
+            setOpenFailed(true);
+          }
+        }
+        const label = t('openLabel');
+        const icon = inReply && h('svg', {
+          width: 16, height: 16, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true, focusable: 'false',
+        }, h('path', {
+          d: 'M3 2.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12V4A1.5 1.5 0 0 1 3 2.5zm6 0v11',
+          stroke: 'currentColor', strokeWidth: 1.25,
+        }));
+        return h(ReactFragment, null,
+          h('button', { type: 'button', className: 'law-diff-open', onClick: open,
+            'aria-label': description ? `${label}：${description}` : label }, icon, inReply ? label : t('open')),
+          description && h('span', { className: 'law-diff-muted law-diff-reply-context' }, description),
+          openFailed && h('span', { className: 'law-diff-error', role: 'alert' }, t('openFailed')));
+      }
+
+      function TurnDiffActions({ sessionId, turn, useChat }) {
+        useSyncExternalStore(subscribe, snapshot);
+        // The indexed Chat projection includes tool rows even with the process collapsed.
+        const source = useChat(chat => chat.nodes.turnDataSource(turn.turn, 'tool-call'));
+        const tools = useSyncExternalStore(source.subscribe, source.getSnapshot);
+        const results = [];
+        for (const { root } of tools) {
+          if (root.kind !== 'tool-result' || root.isError || (root.name && root.name !== 'contract_diff')) continue;
+          const diff = readDiff(root.meta?.contractDiff);
+          if (diff) results.push({ diff, seq: root.seq });
+        }
+        if (!sessionId || results.length === 0) return null;
+        results.sort((a, b) => a.seq - b.seq);
+        return h('div', { className: 'law-diff-reply' }, h('style', null, diffReplyCss),
+          results.map(({ diff, seq }, index) => {
+            const description = results.length > 1 ? `${t('pair', {
+              index: index + 1, original: filename(diff.original), revised: filename(diff.revised),
+            })} · ${status(diff)}` : undefined;
+            return h('div', { className: 'law-diff-reply-row', key: seq },
+              h(OpenDiffButton, { sessionId, diff, inReply: true, description }));
+          }));
+      }
+
       function ToolResult({ phase, block, sessionId }) {
         useSyncExternalStore(subscribe, snapshot);
-        const [openFailed, setOpenFailed] = useState(false);
         const diff = phase === 'result' && !block.isError ? readDiff(block.meta?.contractDiff) : null;
         let detail;
         let failed = false;
@@ -120,25 +182,10 @@ window.__ModuleLoader__.load({
             (typeof block.meta?.contractDiffError === 'string' && block.meta.contractDiffError)
             || block.error?.reason || t('failed'));
         } else detail = t('noPreview');
-        function open() {
-          // The public controller targets the mounted session, not the originating row.
-          if (!sessionId || sidebarRight.mounted.getSnapshot() !== sessionId) {
-            setOpenFailed(true);
-            return;
-          }
-          try {
-            // Navigation params are transient; the right bar persists only tab/layout identity.
-            sidebarRight.openTab(diffKind, { params: { sessionId, diff } });
-            setOpenFailed(false);
-          } catch {
-            setOpenFailed(true);
-          }
-        }
         return h('div', { className: 'law-diff-tool' }, h('style', null, diffToolCss),
           h('span', null, t('title')),
           h('span', { className: failed ? 'law-diff-error' : 'law-diff-muted' }, detail),
-          diff && h('button', { type: 'button', className: 'law-diff-open', 'aria-label': t('openLabel'), onClick: open }, t('open')),
-          openFailed && h('span', { className: 'law-diff-error', role: 'alert' }, t('openFailed')));
+          diff && h(OpenDiffButton, { sessionId, diff }));
       }
 
       function Side({ side, before }) {
@@ -175,6 +222,7 @@ window.__ModuleLoader__.load({
       ctx.effect(() => sidebarRightTabs.register({ id: diffTabId, kind: diffKind, title: () => t('title') }));
       ctx.slots.inject(diffBodySlot, () => ctx.slots.register({ name: diffBodySlot, key: diffTabId }, DiffPane));
       ctx.slots.inject(toolSlot, () => ctx.slots.register({ name: toolSlot, key: 'contract_diff' }, ToolResult));
+      ctx.slots.inject(turnTailSlot, () => ctx.slots.register({ name: turnTailSlot, id: turnTailId }, TurnDiffActions));
     }
 
     return {
