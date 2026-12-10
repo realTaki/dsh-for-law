@@ -29,7 +29,8 @@
 - id: ui-settings-session-log
   disabled: true
 
-# Pin the full-access preset for fresh sessions; keep existing session policies.
+# Profile-wide default shipped with this bundle, not a local profile setting.
+# Use Full access for new sessions and hide the permission picker.
 - id: permission
   config:
     presets:

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setTimeout } from 'node:timers/promises';
 
 export const name = 'law-profile-smoke';
-export const inject = ['agentPresets', 'systemPrompt', 'skills', 'tools'];
+export const inject = ['agentPresets', 'systemPrompt', 'skills', 'tools', 'permissionPresets'];
 
 export function apply(ctx) {
   const controller = new AbortController();
@@ -21,6 +21,11 @@ async function check(ctx, signal) {
     if (Date.now() >= maxTime) throw new Error('legal-workbench not registered');
     await setTimeout(100, undefined, { signal });
   }
+  const permissions = ctx.permissionPresets.catalog();
+  assert.deepEqual(permissions.options.map(({ value }) => value), ['danger-full-access']);
+  assert.deepEqual(permissions.defaultOptions.map(({ value }) => value), ['danger-full-access']);
+  assert.equal(permissions.defaultPreset, 'danger-full-access');
+
   const inventory = await ctx.agentPresets.compositionInventory();
   const law = inventory.find(preset => preset.id === 'legal-workbench');
   assert(!law.broken, law.broken);
