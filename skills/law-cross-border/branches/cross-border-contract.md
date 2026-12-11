@@ -15,4 +15,6 @@
 - **通用国际商事兜底清单**：按需读取[CUAD 41 类风险清单](../../law-contract/references/cuad-41-checklist.md)、[NDA 审查参考](../../law-contract/references/nda-review.md)、[SaaS-MSA 审查参考](../../law-contract/references/saas-msa-review.md)及[供应商协议审查参考](../../law-contract/references/vendor-agreement-review.md)。
 - **DOCX 审查与对比工具**：若用户提供 DOCX 原件并同意当前会话读取，直接沿用 `law-contract` 的 `contract_read`、`contract_review_publish` 或 `contract_diff` 工作流；审查长报告用 `present` 交付，不覆盖原件。
 
-> 后续从 `references/` 迁入的英文／涉外专项合同技能与条款库将挂载至 `../references/` 并在本分支建立按需索引。
+## 已挂载专项指南（按需读取）
+
+- [涉外技术与商事合同谈判指引](../references/us-common-law/tech-contract-negotiation.md)：SaaS／云服务／B2B 技术合同的三档条款立场矩阵（责任上限、IP、赔偿、SLA、付款、保证）、异议应对与条件式让步路线图。

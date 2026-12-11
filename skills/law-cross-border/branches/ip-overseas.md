@@ -21,3 +21,5 @@
 
 - [海外商标布局与风险评估](../references/international-ip/trademark-portfolio-strategy.md)：出海市场筛选、马德里 vs 单一国家注册途径、类别布局与预算规划。
 - [海外商标续展与期限预警](../references/international-ip/trademark-renewal-alert.md)：美／欧／英／日／韩／加／澳／新及马德里续展与宽展期、美国 Section 8/15 宣誓节点及客户提醒函模板。
+- [海外商标申请监控与异议提醒](../references/international-ip/trademark-opposition-alert.md)：美／欧／英／日／韩／澳等国商标异议期与官费规则、近似比对、异议必要性评估与提醒函。
+- [专利 FTO（自由实施）分析与侵权风险评估](../references/international-ip/patent-fto-analysis.md)：产品出海前技术拆解、专利有效性评估、侵权比对、风险分级、规避设计与许可谈判策略。

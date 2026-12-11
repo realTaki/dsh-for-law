@@ -15,7 +15,7 @@
 
 ## 3. 域外法查明与检索边界
 
-- 涉及外国法、港澳台法或国际条约检索时，严格遵循[跨法域检索流程](../../law-research/workflows/cross-jurisdiction-research.md)。
+- 涉及外国法、港澳台法或国际条约检索时，严格遵循[跨法域检索流程](../../law-research/workflows/cross-jurisdiction-research.md)，并按需参考[域外法查明六步法与法源权威层级](../references/foreign-law-research.md)执行 L1–L4 交叉核验。
 - **不把中国大陆本地法规工具（`law_lookup`）套用到域外法**；查中国涉外冲突规范或中国数据出境／外汇／海关法规时才使用中国法源。
 - 无法回读域外官方原文或权威判例时，明确标注「待当地执业律师复核／本次未取得原文依据」。复核事实与引文按需衔接[法律事实与引用核验](../../tasks/verification/legal-fact-checker.md)。
 
