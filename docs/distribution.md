@@ -56,3 +56,12 @@ plugin_manager
 `private: true` 不妨碍本地目录或 Git 安装，但会阻止直接发布 npm；如需公开发布，再移除该字段并配置包名与版本策略。`files` 同时服务于 npm 打包与 Git 依赖的打包结果，不能只验证 Git 工作区而忽略实际包内容。
 
 要让更新器发现新版本，先把根 `package.json` 的 `version` 升为更高的稳定版本并提交，验证测试和打包内容，再给该提交打相同版本的标签（如 `v0.1.1`）并发布 GitHub Release。确认该 Release 被标为 latest、不是草稿或预发布。仅推送分支或标签不会触发更新；发布后不要移动标签。
+
+## 桌面版整合安装包 CI
+
+仓库提供 [`.github/workflows/build-desktop-installers.yml`](../.github/workflows/build-desktop-installers.yml)，每天 02:00 UTC（北京时间 10:00）自动检查官方 DSH 桌面版更新源（`https://download.deepseek.com/dsh-desk/feeds/<target>/stable[-mac].yml`）与本仓库提交，有更新时自动构建并发布整合安装包：
+
+- **macOS（Apple Silicon `.dmg`）**：由 `scripts/installer/build-macos.sh` 下载官方 `.dmg` 并校验 SHA-512，用 `ditto` 原封不动提取 `DeepSeek Harness.app`（保留官方签名并执行 `codesign --verify`），连同本套件 `.tgz` 与 `scripts/installer/macos/postinstall` 打包为 `.pkg` 并封装进 `.dmg`。安装后以当前桌面用户身份将套件预装到默认 `desktop` profile。
+- **Windows（x64 `.exe`）**：由 `scripts/installer/build-windows.ps1` 和 `scripts/installer/windows/installer.iss` 打包为 Inno Setup 外层安装器，先静默安装原版官方 DSH，再通过内置安装后逻辑将套件预装到默认 `desktop` profile。
+- **兼容 `law-auto-update`**：安装后优先尝试按固定 40 位提交 SHA 安装（离线或无 `git` 时自动回退到随包 `.tgz`）；桌面整合包发布为 GitHub Prerelease（`--prerelease --latest=false`），不会覆盖 `/releases/latest`。
+- **可选签名（GitHub Actions Secrets）**：未配置证书时跳过外层安装器签名直接产出测试包；正式分发可配置 macOS（`APPLE_INSTALLER_CERT_BASE64`、`APPLE_INSTALLER_CERT_PASSWORD`、`APPLE_INSTALLER_IDENTITY`，以及可选 `.dmg` 签名与 `APPLE_ID`/`APPLE_APP_PASSWORD`/`APPLE_TEAM_ID` 公证）与 Windows（`WINDOWS_CERT_BASE64`、`WINDOWS_CERT_PASSWORD`、`WINDOWS_TIMESTAMP_URL`）。

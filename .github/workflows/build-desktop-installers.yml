@@ -1,0 +1,219 @@
+name: Build Desktop Installers
+
+on:
+  schedule:
+    # Run daily at 02:00 UTC (10:00 Asia/Shanghai)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      dsh_channel:
+        description: 'Upstream DSH Desktop feed channel'
+        required: false
+        default: 'stable'
+        type: choice
+        options:
+          - stable
+          - develop
+          - nightly
+      force_build:
+        description: 'Build even if a release for this DSH + Legal Suite combination already exists'
+        required: false
+        default: false
+        type: boolean
+      publish_release:
+        description: 'Publish built installers to GitHub Releases (marked as prerelease to keep /releases/latest for plugin auto-update)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-desktop-installers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check Upstream DSH & Suite Updates
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.decide.outputs.should_build }}
+      law_version: ${{ steps.upstream.outputs.law_version }}
+      law_commit_sha: ${{ steps.upstream.outputs.law_commit_sha }}
+      law_short_sha: ${{ steps.upstream.outputs.law_short_sha }}
+      dsh_version: ${{ steps.upstream.outputs.dsh_version }}
+      dsh_mac_version: ${{ steps.upstream.outputs.dsh_mac_version }}
+      dsh_mac_url: ${{ steps.upstream.outputs.dsh_mac_url }}
+      dsh_mac_sha512: ${{ steps.upstream.outputs.dsh_mac_sha512 }}
+      dsh_win_version: ${{ steps.upstream.outputs.dsh_win_version }}
+      dsh_win_url: ${{ steps.upstream.outputs.dsh_win_url }}
+      dsh_win_sha512: ${{ steps.upstream.outputs.dsh_win_sha512 }}
+      release_tag: ${{ steps.upstream.outputs.release_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check upstream DSH Desktop feeds and local suite version
+        id: upstream
+        env:
+          DSH_CHANNEL: ${{ github.event.inputs.dsh_channel || 'stable' }}
+        run: node scripts/installer/check-upstream.mjs
+
+      - name: Decide whether to build
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.upstream.outputs.release_tag }}
+          FORCE_BUILD: ${{ github.event.inputs.force_build || 'false' }}
+        run: |
+          if [ "${FORCE_BUILD}" = "true" ]; then
+            echo "Force build requested for ${RELEASE_TAG}."
+            echo "should_build=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "Release ${RELEASE_TAG} already exists; skipping build."
+            echo "should_build=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "New combination detected (${RELEASE_TAG}); triggering build."
+            echo "should_build=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+  build-macos:
+    name: Build macOS DMG (Apple Silicon)
+    needs: check
+    if: needs.check.outputs.should_build == 'true'
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build macOS .dmg (.pkg wrapper)
+        env:
+          DSH_MAC_URL: ${{ needs.check.outputs.dsh_mac_url }}
+          DSH_MAC_VERSION: ${{ needs.check.outputs.dsh_mac_version }}
+          DSH_MAC_SHA512: ${{ needs.check.outputs.dsh_mac_sha512 }}
+          LAW_VERSION: ${{ needs.check.outputs.law_version }}
+          LAW_COMMIT_SHA: ${{ needs.check.outputs.law_commit_sha }}
+          SUITE_REPO: ${{ github.repository }}
+          APPLE_INSTALLER_CERT_BASE64: ${{ secrets.APPLE_INSTALLER_CERT_BASE64 }}
+          APPLE_INSTALLER_CERT_PASSWORD: ${{ secrets.APPLE_INSTALLER_CERT_PASSWORD }}
+          APPLE_INSTALLER_IDENTITY: ${{ secrets.APPLE_INSTALLER_IDENTITY }}
+          APPLE_APP_CERT_BASE64: ${{ secrets.APPLE_APP_CERT_BASE64 }}
+          APPLE_APP_CERT_PASSWORD: ${{ secrets.APPLE_APP_CERT_PASSWORD }}
+          APPLE_APP_IDENTITY: ${{ secrets.APPLE_APP_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/installer/build-macos.sh
+
+      - name: Upload macOS installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-macos-arm64
+          path: |
+            dist-installer/*.dmg
+            dist-installer/*.dmg.sha256
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows EXE (x64)
+    needs: check
+    if: needs.check.outputs.should_build == 'true'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build Windows .exe wrapper installer
+        shell: pwsh
+        env:
+          DSH_WIN_URL: ${{ needs.check.outputs.dsh_win_url }}
+          DSH_WIN_VERSION: ${{ needs.check.outputs.dsh_win_version }}
+          DSH_WIN_SHA512: ${{ needs.check.outputs.dsh_win_sha512 }}
+          LAW_VERSION: ${{ needs.check.outputs.law_version }}
+          LAW_COMMIT_SHA: ${{ needs.check.outputs.law_commit_sha }}
+          SUITE_REPO: ${{ github.repository }}
+          WINDOWS_CERT_BASE64: ${{ secrets.WINDOWS_CERT_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          WINDOWS_TIMESTAMP_URL: ${{ secrets.WINDOWS_TIMESTAMP_URL }}
+        run: ./scripts/installer/build-windows.ps1
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows-x64
+          path: |
+            dist-installer/*.exe
+            dist-installer/*.exe.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish Desktop Installer Release
+    needs: [check, build-macos, build-windows]
+    if: |
+      needs.check.outputs.should_build == 'true' &&
+      (github.event_name != 'workflow_dispatch' || github.event.inputs.publish_release == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Build combined SHA256SUMS.txt
+        run: |
+          cd release-assets
+          cat *.sha256 > SHA256SUMS.txt
+          rm -f *.sha256
+          ls -lh
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.check.outputs.release_tag }}
+          LAW_VERSION: ${{ needs.check.outputs.law_version }}
+          LAW_COMMIT_SHA: ${{ needs.check.outputs.law_commit_sha }}
+          DSH_MAC_VERSION: ${{ needs.check.outputs.dsh_mac_version }}
+          DSH_WIN_VERSION: ${{ needs.check.outputs.dsh_win_version }}
+        run: |
+          NOTES=$(cat <<EOF
+          ## DeepSeek Harness 法律工作台整合安装包
+
+          本发行版将未修改的官方 DeepSeek Harness 桌面版与 \`@dsh-for-law/legal-suite\` 打包为外层安装器，安装后保留官方应用签名，并自动把法律套件预装到默认 \`desktop\` profile。
+
+          - **法律套件版本**：\`${LAW_VERSION}\`（提交 \`${LAW_COMMIT_SHA}\`）
+          - **macOS 官方 DSH 版本**：\`${DSH_MAC_VERSION}\`（Apple Silicon）
+          - **Windows 官方 DSH 版本**：\`${DSH_WIN_VERSION}\`（x64）
+
+          ### 安装说明
+          - **macOS**：下载 \`.dmg\` → 双击挂载 → 双击里面的 \`.pkg\` 完成安装 → 从「应用程序」打开 \`DeepSeek Harness\`。
+          - **Windows**：下载 \`.exe\` → 双击运行，等待官方 DSH 与法律套件依次安装完成。
+
+          > 注：本 Release 标记为预发布（prerelease），不会覆盖 GitHub 的 \`/releases/latest\`，以免影响 \`law-auto-update\` 对 \`vX.Y.Z\` 套件稳定版的自动更新检查。
+          EOF
+          )
+
+          gh release create "${RELEASE_TAG}" release-assets/* \
+            --title "Desktop Bundle v${LAW_VERSION} (DSH ${DSH_MAC_VERSION})" \
+            --notes "${NOTES}" \
+            --prerelease \
+            --latest=false
