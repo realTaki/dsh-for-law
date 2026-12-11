@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({
   id: '@dsh-for-law/legal-suite',
   factory(require) {
-    const { createElement: h, Fragment: ReactFragment, useEffect, useRef, useState, useSyncExternalStore } = require('react');
+    const { createElement: h, Fragment: ReactFragment, useEffect, useId, useRef, useState, useSyncExternalStore } = require('react');
     const markSlot = 'sidebar.brand.mark';
     const nameSlot = 'sidebar.brand.name';
     const namespace = 'law-branding';
@@ -827,6 +827,171 @@ window.__ModuleLoader__.load({
       ctx.slots.inject(bodySlot, () => ctx.slots.register({ name: bodySlot, key: id }, SourcesPane));
     }
 
+    const optimizeSlot = 'conversation.input.right';
+    const optimizeNamespace = 'law-prompt-optimize';
+    const optimizeCopy = {
+      zh: {
+        title: '优化提问', scope: '点击后，已配置的模型只会收到当前草稿和本会话最近的问答正文，不会收到附件、思考或工具过程。',
+        loading: '正在生成建议…', original: '当前草稿', suggestion: '建议提问', empty: '（空草稿）',
+        ready: '建议已生成。可查看后采用，只修改草稿，不发送消息。',
+        noSuggestion: '从这些问答里暂未找到适合的追问。可以先在草稿里写下想了解的方向。',
+        close: '关闭', adopt: '采用到输入框', cancel: '取消',
+        noContext: '还没有可参考的问答。先在输入框写几个关键词，再试一次。',
+        unchanged: '没有需要改写的地方。原草稿已保留。',
+        changed: '草稿已变更或暂不可编辑。未覆盖；可手动复制建议。',
+        changedBefore: '草稿刚刚发生变化。请关闭后重试。',
+        references: '这份草稿含有引用或引文。为保留它们，优化只支持纯文字草稿。',
+        noModel: '尚无可用模型。请先在模型设置中配置模型。',
+        tooLong: '草稿过长，请缩短后重试。', timeout: '生成建议超时，请重试。',
+        unavailable: '当前会话暂不支持优化提问。', busy: '已有优化请求正在处理，请稍后重试。',
+        error: '暂未生成建议，原草稿没有改动。请稍后重试。',
+      },
+      en: {
+        title: 'Improve question', scope: 'Click to send this draft and recent messages in this conversation to the configured model. Attachments, reasoning, and tool activity are not included.',
+        loading: 'Generating a suggestion…', original: 'Current draft', suggestion: 'Suggested question', empty: '(No draft)',
+        close: 'Close', adopt: 'Use in composer', cancel: 'Cancel',
+        ready: 'Suggestion ready. Review it, then use it to update the draft without posting a message.',
+        noContext: 'There are no recent messages to use yet. Enter a few keywords and try again.',
+        noSuggestion: 'No useful follow-up was found. Try drafting a few words about what you want to know.',
+        unchanged: 'No rewrite was needed. Your draft was kept.',
+        changed: 'The draft changed or cannot be edited now. Copy the suggestion manually; nothing was overwritten.',
+        changedBefore: 'The draft just changed. Close this dialog and try again.',
+        references: 'This draft has references or quotes. To preserve them, optimization only works on plain-text drafts.',
+        noModel: 'No model is available. Configure one in model settings first.',
+        tooLong: 'The draft is too long. Shorten it and try again.', timeout: 'The suggestion timed out. Try again.',
+        unavailable: 'Prompt suggestions are unavailable for this conversation.', busy: 'A suggestion is already running. Try again shortly.',
+        error: 'Could not generate a suggestion. Your draft has not changed. Try again later.',
+      },
+    };
+    const optimizeCss = `
+      .law-opt-button, .law-opt-dialog button { font: inherit; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l2); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+      .law-opt-button { white-space: nowrap; min-height: 30px; font-size: 12px; }
+      .law-opt-button:hover:not(:disabled), .law-opt-dialog button:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); }
+      .law-opt-button:focus-visible, .law-opt-dialog button:focus-visible, .law-opt-text:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+      .law-opt-button:disabled, .law-opt-dialog button:disabled { opacity: .55; cursor: default; }
+      .law-opt-action { position: relative; display: inline-flex; }
+      .law-opt-scope { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      .law-opt-button:focus-visible + .law-opt-scope { inset-inline-end: 0; bottom: calc(100% + 6px); z-index: 1; width: min(16rem, 65vw); height: auto; clip-path: none; white-space: normal; pointer-events: none; padding: 8px; font-size: 12px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-overlay); border: 1px solid var(--dsw-alias-border-l2); border-radius: 8px; }
+      .law-opt-dialog { box-sizing: border-box; width: min(42rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 16px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-overlay); border: 1px solid var(--dsw-alias-border-l2); border-radius: 12px; font-size: 13px; }
+      .law-opt-dialog::backdrop { background: color-mix(in srgb, var(--dsw-alias-bg-base) 75%, transparent); }
+      .law-opt-dialog h2 { font-size: 16px; margin: 0 0 8px; }
+      .law-opt-dialog p { margin: 8px 0; }
+      .law-opt-muted { color: var(--dsw-alias-label-secondary); }
+      .law-opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px; margin: 12px 0; }
+      .law-opt-grid h3 { margin: 0 0 4px; font-size: 13px; }
+      .law-opt-text { margin: 0; padding: 8px; max-height: 36dvh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; user-select: text; }
+      .law-opt-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+      .law-opt-dialog .law-opt-adopt { border-color: var(--dsw-alias-brand-primary); font-weight: 600; }
+    `;
+
+    function mountPromptOptimize(ctx) {
+      for (const [language, messages] of Object.entries(optimizeCopy)) {
+        ctx.effect(() => ctx.locale.register(optimizeNamespace, language, messages));
+      }
+      const t = ctx.locale.bind(optimizeNamespace);
+      const subscribe = notify => ctx.locale.subscribe(notify);
+      const snapshot = () => ctx.locale.getSnapshot();
+      const errorKey = new Map([
+        ['no-model', 'noModel'], ['draft-too-long', 'tooLong'], ['timeout', 'timeout'],
+        ['session-unavailable', 'unavailable'], ['busy', 'busy'],
+      ]);
+
+      function OptimizeButton({ sessionId, inputActions, useInput }) {
+        useSyncExternalStore(subscribe, snapshot);
+        const input = useInput(state => state);
+        const [view, setView] = useState(null);
+        const descriptionId = useId();
+        const dialog = useRef(null);
+        const heading = useRef(null);
+        const active = useRef(null);
+        useEffect(() => () => active.current?.abort(), []);
+
+        function dismiss() {
+          active.current?.abort();
+          active.current = null;
+          dialog.current?.close();
+          setView(null);
+        }
+
+        async function optimize() {
+          if (active.current || !dialog.current || dialog.current.open || !sessionId || input?.phase !== 'plain') return;
+          const { draft, draftRev, occurrences } = input;
+          dialog.current.showModal();
+          heading.current?.focus();
+          if (inputActions.captureInsertion().draftRev !== draftRev) {
+            setView({ status: 'notice', key: 'changedBefore' });
+            return;
+          }
+          // Blockquote projections may represent atomic editor quotes. Don't flatten those or reference chips.
+          if (occurrences.length || />\s/u.test(draft)) {
+            setView({ status: 'notice', key: 'references' });
+            return;
+          }
+          const controller = new AbortController();
+          active.current = controller;
+          setView({ status: 'pending' });
+          try {
+            const response = await fetch('api/law-question-optimize', {
+              method: 'POST', headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ sessionId, draft }), signal: controller.signal,
+            });
+            const result = await response.json().catch(() => null);
+            if (controller.signal.aborted) return;
+            if (response.ok && result?.kind === 'success' && typeof result.text === 'string' && result.text.trim()) {
+              setView({ status: 'ready', original: draft, draftRev, text: result.text });
+            } else if (response.ok && result?.kind === 'noop') {
+              const key = result.reason === 'no-context' ? 'noContext' : result.reason === 'no-suggestion' ? 'noSuggestion' : 'unchanged';
+              setView({ status: 'notice', key });
+            } else {
+              setView({ status: 'notice', key: response.status === 401 || response.status === 403 || response.status === 404
+                ? 'unavailable' : errorKey.get(result?.code) ?? 'error' });
+            }
+          } catch {
+            if (!controller.signal.aborted) setView({ status: 'notice', key: 'error' });
+          } finally {
+            if (active.current === controller) active.current = null;
+          }
+        }
+
+        const ready = view?.status === 'ready';
+        const changed = ready && (view.draftRev !== input?.draftRev || input?.phase !== 'plain' || view.blocked);
+        function adopt() {
+          if (!ready || changed) return;
+          // Revision is checked again inside the editor in the same operation as the write.
+          if (inputActions.insertText(view.text, { start: 0, end: view.original.length, draftRev: view.draftRev })) {
+            dismiss();
+          } else {
+            setView({ ...view, blocked: true });
+          }
+        }
+        return h(ReactFragment, null,
+          h('span', { className: 'law-opt-action' },
+            h('button', { type: 'button', className: 'law-opt-button', title: t('scope'),
+              'aria-haspopup': 'dialog', 'aria-describedby': descriptionId,
+              disabled: !sessionId || input?.phase !== 'plain', onClick: optimize }, t('title')),
+            h('span', { className: 'law-opt-scope', id: descriptionId }, t('scope'))),
+          h('dialog', { ref: dialog, className: 'law-opt-dialog', 'aria-label': t('title'),
+            onCancel: event => { event.preventDefault(); dismiss(); } },
+          h('h2', { ref: heading, tabIndex: -1 }, t('title')),
+          h('p', { className: 'law-opt-muted' }, t('scope')),
+          h('p', { className: 'law-opt-muted', role: 'status' },
+            view?.status === 'pending' ? t('loading') : view?.status === 'notice' ? t(view.key)
+              : ready ? t(changed ? 'changed' : 'ready') : ''),
+          ready && h(ReactFragment, null,
+            h('div', { className: 'law-opt-grid' },
+              h('section', null, h('h3', null, t('original')),
+                h('div', { className: 'law-opt-text', tabIndex: 0 }, view.original || t('empty'))),
+              h('section', null, h('h3', null, t('suggestion')),
+                h('div', { className: 'law-opt-text', tabIndex: 0 }, view.text)))),
+          h('div', { className: 'law-opt-footer' },
+            h('button', { type: 'button', onClick: dismiss }, t(view?.status === 'pending' || ready ? 'cancel' : 'close')),
+            ready && h('button', { type: 'button', className: 'law-opt-adopt', onClick: adopt, disabled: changed }, t('adopt')))));
+      }
+
+      ctx.slots.inject(optimizeSlot, () => ctx.slots.register({ name: optimizeSlot, id: optimizeNamespace }, props =>
+        h(ReactFragment, null, h('style', null, optimizeCss), h(OptimizeButton, { ...props, key: props.sessionId }))));
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -864,6 +1029,7 @@ window.__ModuleLoader__.load({
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], mountContractDiff);
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], mountContractReview);
         ctx.inject(['sidebarRightTabs'], mountSources);
+        mountPromptOptimize(ctx);
         ctx.slots.inject(markSlot, () => ctx.slots.inject(nameSlot, function* () {
           yield ctx.slots.register({ name: markSlot, priority }, BrandMark);
           yield ctx.slots.register({ name: nameSlot, priority }, BrandName);
