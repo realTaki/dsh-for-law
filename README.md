@@ -167,6 +167,12 @@ DSH 桌面右侧栏自带的浏览器是用于人工浏览的 Electron WebView�
 
 实际使用时，在 `law` profile 的「插件 → 添加插件」单独安装选中的上游发布包或可信制品，按上游说明授权；不用时可在该 profile 停用。若要撤销授权，先走上游的断开或撤销流程。安装前核对 DSH 兼容性：元典上游声明覆盖 `0.2.2-rc.5`；企查查 `0.1.5` 上游验证基线为 `0.2.0-rc.2`，本项目未验证 `0.2.2-rc.5`，遇到版本拦截不要强制启用。
 
+## 飞书接入：等 DSH 官方发布兼容版
+
+法律套件不手动预装、打包或默认启用飞书，不缓存发布包、不添加子模块，也不集成 AlphaLaw 导出的 OpenClaw 飞书技能。等 DSH 在本项目支持的版本中正式提供[官方飞书插件 `@deepseek-ai/dsh-feishu`](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.3-alpha.4/packages/connector/feishu/README.zh.md)后，由用户在 DSH 的「插件」页按需安装和授权。当前基线 `0.2.2-rc.5` 不兼容，不要强制安装。
+
+官方插件面向飞书文档、多维表格、日历、任务和消息等办公操作，不是飞书机器人渠道，也不等同于 OpenClaw 的渠道规则或 `/feishu doctor`。
+
 ## 中国大陆法律检索
 
 [法律检索](<skills/law-research/SKILL.md>)是查法条、找案例、[类案检索与比对](<skills/law-research/workflows/similar-case-search-compare.md>)、选择数据源和查找办案资料的入口。[数据源分支](<skills/law-research/branches/data-sources.md>)和[接入手册](<skills/law-research/references/data-sources.md>)涵盖元典、企查查法律数据、北大法宝、威科先行、聚法：默认不启用，需在相应 profile 配置、授权并实测工具。无可用案例库时只查用户指定材料或获准公开网页；类案比对可用[四段综述模板](<skills/law-research/templates/case-report.md>)。Alpha CLI 未接入。
