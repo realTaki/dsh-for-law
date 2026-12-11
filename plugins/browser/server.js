@@ -3,13 +3,9 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { browserOperations } from './operations.js';
 
-const allowed = new Set([
-  'browser_navigate', 'browser_navigate_back', 'browser_snapshot',
-  'browser_click', 'browser_type', 'browser_fill_form', 'browser_press_key',
-  'browser_select_option', 'browser_hover', 'browser_tabs', 'browser_wait_for',
-  'browser_handle_dialog', 'browser_close',
-]);
+const allowed = new Set(browserOperations);
 const require = createRequire(import.meta.url);
 const cli = join(dirname(require.resolve('@playwright/mcp/package.json')), 'cli.js');
 const child = spawn(process.execPath, [cli, '--browser', 'chrome', '--isolated', '--no-webmcp'], {

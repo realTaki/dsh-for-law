@@ -107,6 +107,10 @@
               maxBytes: 65536
           - id: time-context
             name: '@deepseek-ai/dsh-time-context'
+          # No shell/PTY/delegation or patch-based file removal. The guard also
+          # denies unreviewed tools inherited from the Host (including generic MCP).
+          - id: law-safe-trash
+            name: '@dsh-for-law/legal-suite/plugins/safe-trash'
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
             config:
