@@ -20,4 +20,5 @@
 
 - [GDPR 数据泄露应急评估与通报指南（Art. 33 & 34）](../references/eu-gdpr/breach-response.md)：72 小时紧急窗口分流、11 项核心事实采集、ENISA 风险分级与监管／个人通报草稿。
 - [泛欧 GDPR 隐私声明起草与合规核查指南（Art. 13 & 14）](../references/eu-gdpr/privacy-notice.md)：5 类隐私声明（网站／App、招聘、员工、B2B、B2C）、泛欧／英国本地要点与 AI Act 透明度核查。
+- [欧盟与英国 Cookie 政策起草与合规核查指南](../references/eu-gdpr/cookie-policy.md)：GDPR + ePrivacy + CNIL 指南下的 Cookie 四类分级、横幅同意红线与起草核查表。
 - [全球制裁与出口管制筛查指南](../references/us-common-law/sanctions-screening.md)：实体名称变体确认、十大官方源直连核验、误中审查门禁与法律影响分析框架。

@@ -6,15 +6,21 @@
 
 后续从 `references/` 迁入具体涉外技能时，按适用范围归入对应子目录（并在文首注明适用法域与来源归档）：
 
+- 通用涉外查明：
+  - [域外法查明六步法与法源权威层级](foreign-law-research.md)
 - `eu-gdpr/`：欧盟及英国数据保护、隐私声明、Cookie 与数据泄露应急细则
   - [GDPR 数据泄露应急评估与通报指南](eu-gdpr/breach-response.md)
   - [泛欧 GDPR 隐私声明起草与合规核查指南](eu-gdpr/privacy-notice.md)
+  - [欧盟与英国 Cookie 政策起草与合规核查指南](eu-gdpr/cookie-policy.md)
 - `us-common-law/`：美国及普通法商事合同、取证（Deposition）、反腐败与出口管制参考
   - [全球制裁与出口管制筛查指南](us-common-law/sanctions-screening.md)
+  - [涉外技术与商事合同谈判指引](us-common-law/tech-contract-negotiation.md)
 - `hk-mo-tw/`：香港、澳门、台湾地区法域实务与跨境安排参考
 - `other-jurisdictions/`：其他单一海外法域专项参考（如法国、西班牙、巴西、东南亚等）
 - `international-ip/`：海外商标、PCT 与 FTO 专项检查清单
   - [海外商标布局与风险评估](international-ip/trademark-portfolio-strategy.md)
   - [海外商标续展与期限预警](international-ip/trademark-renewal-alert.md)
+  - [海外商标申请监控与异议提醒](international-ip/trademark-opposition-alert.md)
+  - [专利 FTO（自由实施）分析与侵权风险评估](international-ip/patent-fto-analysis.md)
 
 通用国际商事合同参考目前继续复用 `../../law-contract/references/` 中已迁入的 [CUAD 41 类风险清单](../../law-contract/references/cuad-41-checklist.md)、[NDA 审查参考](../../law-contract/references/nda-review.md)与[SaaS-MSA 审查参考](../../law-contract/references/saas-msa-review.md)，不重复复制。
