@@ -1,0 +1,93 @@
+#!/bin/bash
+set -euo pipefail
+
+# macOS .pkg postinstall script
+# Runs as root after DeepSeek Harness.app and the bundled @dsh-for-law/legal-suite
+# tarball have been placed on disk. Installs the suite into the console user's
+# default `desktop` profile without modifying DeepSeek Harness.app.
+
+DSH_APP="/Applications/DeepSeek Harness.app"
+DSH_CLI="${DSH_APP}/Contents/Resources/runtime/cli/bin/dsh"
+SUPPORT_DIR="/Library/Application Support/DSH Legal Suite"
+META_FILE="${SUPPORT_DIR}/bundle-meta.env"
+LOG_FILE="/tmp/dsh-legal-suite-install.log"
+
+exec > >(tee -a "${LOG_FILE}") 2>&1
+echo "[dsh-legal-suite] postinstall started at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+if [ ! -x "${DSH_CLI}" ]; then
+  echo "[dsh-legal-suite] ERROR: DSH CLI not found at ${DSH_CLI}"
+  exit 1
+fi
+
+if [ ! -f "${META_FILE}" ]; then
+  echo "[dsh-legal-suite] ERROR: Missing metadata file at ${META_FILE}"
+  exit 1
+fi
+
+# shellcheck disable=SC1090
+source "${META_FILE}"
+# Expected variables from bundle-meta.env:
+#   SUITE_TGZ_NAME, SUITE_REPO, SUITE_COMMIT_SHA
+
+TGZ_SRC="${SUPPORT_DIR}/${SUITE_TGZ_NAME}"
+if [ ! -f "${TGZ_SRC}" ]; then
+  echo "[dsh-legal-suite] ERROR: Bundled tarball not found at ${TGZ_SRC}"
+  exit 1
+fi
+
+# Resolve the real desktop user (pkg postinstall runs as root).
+TARGET_USER="$(stat -f '%Su' /dev/console || true)"
+if [ -z "${TARGET_USER}" ] || [ "${TARGET_USER}" = "root" ] || [ "${TARGET_USER}" = "loginwindow" ]; then
+  TARGET_USER="${USER:-}"
+fi
+
+if [ -z "${TARGET_USER}" ] || [ "${TARGET_USER}" = "root" ]; then
+  echo "[dsh-legal-suite] WARN: Could not determine non-root console user; skipping profile preinstall."
+  exit 0
+fi
+
+TARGET_HOME="$(dscl . -read "/Users/${TARGET_USER}" NFSHomeDirectory | awk '{print $2}')"
+if [ -z "${TARGET_HOME}" ] || [ ! -d "${TARGET_HOME}" ]; then
+  echo "[dsh-legal-suite] ERROR: Home directory not found for user ${TARGET_USER}"
+  exit 1
+fi
+
+echo "[dsh-legal-suite] Installing legal suite into desktop profile for user ${TARGET_USER} (${TARGET_HOME})"
+
+# Keep a user-owned copy of the tarball so pnpm/dsh can always resolve it if offline fallback is used.
+USER_BUNDLES_DIR="${TARGET_HOME}/.dsh/bundles"
+USER_TGZ="${USER_BUNDLES_DIR}/${SUITE_TGZ_NAME}"
+sudo -u "${TARGET_USER}" -H mkdir -p "${USER_BUNDLES_DIR}"
+cp -f "${TGZ_SRC}" "${USER_TGZ}"
+chown "${TARGET_USER}:staff" "${USER_TGZ}"
+
+run_as_user() {
+  sudo -u "${TARGET_USER}" -H env \
+    HOME="${TARGET_HOME}" \
+    PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+    "$@"
+}
+
+INSTALLED=0
+
+# Prefer pinned GitHub commit SHA when git & GitHub are reachable so law-auto-update activates automatically.
+if [ -n "${SUITE_REPO:-}" ] && [ -n "${SUITE_COMMIT_SHA:-}" ] && command -v git >/dev/null 2>&1; then
+  GIT_SPEC="git+https://github.com/${SUITE_REPO}.git#${SUITE_COMMIT_SHA}"
+  echo "[dsh-legal-suite] Trying pinned GitHub spec: ${GIT_SPEC}"
+  if run_as_user "${DSH_CLI}" plugin --profile desktop add "${GIT_SPEC}"; then
+    INSTALLED=1
+    echo "[dsh-legal-suite] Installed via pinned GitHub SHA (auto-update enabled)."
+  else
+    echo "[dsh-legal-suite] WARN: GitHub SHA install failed; falling back to bundled tarball."
+  fi
+fi
+
+if [ "${INSTALLED}" -eq 0 ]; then
+  echo "[dsh-legal-suite] Installing from bundled tarball: ${USER_TGZ}"
+  run_as_user "${DSH_CLI}" plugin --profile desktop add "${USER_TGZ}"
+  echo "[dsh-legal-suite] Installed via bundled tarball."
+fi
+
+echo "[dsh-legal-suite] postinstall finished successfully."
+exit 0

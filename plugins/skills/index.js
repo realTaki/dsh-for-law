@@ -11,6 +11,7 @@ const bundledSkills = [
   'law-drafting',
   'law-compliance',
   'law-research',
+  'law-cross-border',
   'law-workbench-tasks',
 ];
 

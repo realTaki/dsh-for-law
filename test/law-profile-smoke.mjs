@@ -192,7 +192,7 @@ async function check(ctx, signal) {
     assert.equal(law.rows.find(row => row.entryId === id)?.fiberState, 2, `${id} is not Active`);
   }
   const skillNames = [
-    'law-consultation', 'law-contract', 'law-drafting', 'law-compliance', 'law-research', 'law-workbench-tasks',
+    'law-consultation', 'law-contract', 'law-drafting', 'law-compliance', 'law-research', 'law-cross-border', 'law-workbench-tasks',
   ];
   let skillsRoot;
   for (const id of ['legal-workbench', 'standard']) {

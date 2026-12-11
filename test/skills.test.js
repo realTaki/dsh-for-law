@@ -7,7 +7,7 @@ import { apply } from '../plugins/skills/index.js';
 
 const skillsRoot = fileURLToPath(new URL('../skills', import.meta.url));
 const registeredNames = [
-  'law-consultation', 'law-contract', 'law-drafting', 'law-compliance', 'law-research', 'law-workbench-tasks',
+  'law-consultation', 'law-contract', 'law-drafting', 'law-compliance', 'law-research', 'law-cross-border', 'law-workbench-tasks',
 ];
 const definitions = [];
 apply({ skills: { register: skill => definitions.push(skill) } });
@@ -62,7 +62,7 @@ function readLinked(document, target, cue) {
   return markdown(path);
 }
 
-test('registers exactly six entry points in product order, with actual paths and shared resources', () => {
+test('registers all seven entry points in product order, with actual paths and shared resources', () => {
   assert.deepEqual(definitions.map(skill => skill.name), registeredNames);
   for (const skill of definitions) {
     assert.equal(skill.source, 'bundled');
@@ -90,6 +90,7 @@ test('catalog descriptions advertise Chinese task cues before the model loads a 
     'law-drafting': [/起草|拟写/, /意见书/, /著作权登记|软著/, /起诉状|答辩状/],
     'law-compliance': [/制度|规章/, /员工手册|考勤|奖惩/],
     'law-research': [/法条|法规/, /类案/, /数据库|数据源/],
+    'law-cross-border': [/涉外|跨境/, /国际.*仲裁|涉外诉讼/, /GDPR|数据出境/, /海外.*知产|商标|FTO/],
     'law-workbench-tasks': [/金额|费用|测算/, /纪要|转写/, /回核|核验|核对|事实核查/],
   };
   for (const { name, description } of definitions) {
@@ -111,7 +112,7 @@ test('long results reuse existing delivery surfaces and short work stays in chat
   const policy = readLinked(entry('law-compliance'), 'law-compliance/branches/workplace-policy.md');
   const cases = readLinked(entry('law-research'), 'law-research/workflows/similar-case-search-compare.md');
   const version = readLinked(entry('law-contract'), 'law-contract/branches/version-diff.md');
-  for (const document of [draft, policy, cases, version, entry('law-consultation'), entry('law-workbench-tasks')]) {
+  for (const document of [draft, policy, cases, version, entry('law-consultation'), entry('law-cross-border'), entry('law-workbench-tasks')]) {
     assert.match(document.text, /`present` 交付/, document.path);
   }
   assert.match(version.text, /右侧对比[^。]*不在聊天重贴差异表/);
@@ -245,4 +246,23 @@ test('workbench routes each supporting task to one shared resource without regis
   const factCheck = readLinked(workbench, 'tasks/verification/legal-fact-checker.md', /核验|核对|核查/);
   assert.match(factCheck.text, /与原文不符.*未核验/);
   readLinked(factCheck, 'law-research/references/citation-scan.md');
+});
+
+test('cross-border entry isolates foreign-law workflows and links its five core branches', () => {
+  const cb = entry('law-cross-border');
+  const gate = readLinked(cb, 'law-cross-border/workflows/jurisdiction-gate.md', /前置门禁|法域/);
+  readLinked(gate, 'law-research/workflows/cross-jurisdiction-research.md');
+  readLinked(gate, 'tasks/verification/legal-fact-checker.md');
+  for (const [file, cue] of [
+    ['branches/cross-border-contract.md', /涉外合同|英文/],
+    ['branches/dispute-arbitration.md', /国际.*仲裁|涉外/],
+    ['branches/compliance-privacy.md', /GDPR|数据出境|合规/],
+    ['branches/ip-overseas.md', /海外.*商标|FTO|知产/],
+    ['branches/outbound-investment.md', /出海|尽调|投融资/],
+  ]) {
+    const branch = readLinked(cb, `law-cross-border/${file}`, cue);
+    readLinked(branch, 'law-cross-border/workflows/jurisdiction-gate.md');
+  }
+  readLinked(cb, 'law-cross-border/references/README.md');
+  readLinked(cb, 'law-cross-border/templates/README.md');
 });

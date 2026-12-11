@@ -5,7 +5,7 @@ description: 初步法律咨询与深度咨询报告：拆解争点、核验依�
 
 # 法律咨询
 
-用于规则解释、权利义务判断和争议应对等法律咨询，有无具体案情或附件均可。按主要交付分流：逐条审查用 `law-contract` 或 `law-compliance`；起草文书、拟送审或对外的法律意见书用 `law-drafting`，咨询分析可作底稿。单纯找法条或类案用 `law-research`；只整理记录、算费用等单点事务用 `law-workbench-tasks`。
+用于规则解释、权利义务判断和争议应对等法律咨询，有无具体案情或附件均可。按主要交付分流：逐条审查用 `law-contract` 或 `law-compliance`；起草文书、拟送审或对外的法律意见书用 `law-drafting`，咨询分析可作底稿。单纯找法条或类案用 `law-research`；涉及外国／港澳台法、国际商事仲裁、出海合规或海外知产等涉外事务转 `law-cross-border`；只整理记录、算费用等单点事务用 `law-workbench-tasks`。
 
 ## 受理与分流
 

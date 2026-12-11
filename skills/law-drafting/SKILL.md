@@ -13,4 +13,4 @@ description: 法律文书怎么写：起草或修改普通、要素式文书，�
 | 「软件著作权登记要准备哪些材料」 | 同一[文书类别目录](CATALOG.md)的「普通文书 → 知识产权登记 → 软件著作权登记材料」，不问普通还是要素式；不走著作权侵权诉状。 |
 | 「起草一份拟送审或对外出具的法律意见书」 | [法律意见书分支](branches/legal-opinion.md)；不要把咨询答复或合同审查意见混成正式意见书。 |
 
-没有专用指南或模板时，说明实际收录情况；按[通用起草与复核](workflow/COMMON.md)办，不编造官方表式。用户要求逐项复核法律事实、引文或出处时，按需读[事实与引用核验](../tasks/verification/legal-fact-checker.md)。审现有合同而不是起草，转 `law-contract`；问法律判断或下一步，转 `law-consultation`。
+没有专用指南或模板时，说明实际收录情况；按[通用起草与复核](workflow/COMMON.md)办，不编造官方表式。用户要求逐项复核法律事实、引文或出处时，按需读[事实与引用核验](../tasks/verification/legal-fact-checker.md)。审现有合同而不是起草，转 `law-contract`；问法律判断或下一步，转 `law-consultation`；涉及涉外／双语或海外法域文书，结合 `law-cross-border` 确认法域与准据法边界。
