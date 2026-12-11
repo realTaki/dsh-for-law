@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{报告主标题}}</title>
+  <style>
+    :root {
+      --bg-page: #F4F5F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FBFBFC;
+      --text-primary: #171717;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent: #D96B00;
+      --accent-bar: #FA8919;
+      --border-light: #EBEBEE;
+      --border-table: #DBDDDE;
+      --cover-bg: #1B2432;
+      --cover-title: #F9F4EC;
+      --cover-sub: rgba(249, 244, 236, 0.84);
+      --topbar-h: 56px;
+      --anchor-offset: 72px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    /* 顶部栏：全宽白底外层 + 内层 flex，避免类名冲突缩成小块 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      height: var(--topbar-h);
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* 主体双栏网格：直接子元素必须恰好为 .toc 与 .report-card 两个 */
+    .report-layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* 左侧目录：无背板置灰底，引导线与高亮竖条 left 同值，.toc-inner 禁止 padding-left */
+    .toc {
+      position: sticky;
+      top: calc(var(--topbar-h) + 24px);
+      max-height: calc(100vh - var(--topbar-h) - 48px);
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      padding-right: 8px;
+    }
+
+    .toc-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 12px 16px;
+    }
+
+    .toc-inner {
+      position: relative;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-inner::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: #E2E4E9;
+      border-radius: 1px;
+    }
+
+    .toc-item {
+      position: relative;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: transparent;
+      border-radius: 1px;
+      transition: background-color 0.15s ease;
+    }
+
+    .toc-item.active::before,
+    .toc-item:hover::before {
+      background: var(--accent-bar);
+    }
+
+    .toc-item a {
+      display: block;
+      padding: 6px 8px 6px 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 4px;
+    }
+
+    .toc-item.toc-sub a {
+      padding-left: 28px;
+      font-size: 13.5px;
+    }
+
+    .toc-item.active a,
+    .toc-item a:hover {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .toc-item a:focus-visible,
+    .report-body a:focus-visible {
+      outline: 2px solid var(--accent-bar);
+      outline-offset: 2px;
+    }
+
+    /* 正文白色背板：min-width: 0 防止宽表格撑爆窄屏 */
+    .report-card {
+      min-width: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(17, 24, 39, 0.04);
+      overflow: hidden;
+    }
+
+    /* 封面内嵌于白色卡片顶部 */
+    .cover {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      padding: clamp(28px, 4vw, 48px) clamp(16px, calc(16px + (100vw - 390px) * 32 / 570), 48px);
+      background: linear-gradient(135deg, #162030 0%, #24344D 58%, #2E405C 100%);
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--cover-title);
+    }
+
+    .cover-content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 16px;
+    }
+
+    .cover-kicker {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-bar);
+      font-weight: 600;
+    }
+
+    .cover-title {
+      margin: 0;
+      max-width: 780px;
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.25;
+      font-weight: 600;
+      color: var(--cover-title);
+    }
+
+    .cover-subtitle {
+      margin: 0;
+      max-width: 700px;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--cover-sub);
+    }
+
+    .cover-meta {
+      margin-top: auto;
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      font-size: 13px;
+      color: var(--cover-title);
+      border-top: 1px solid rgba(249, 244, 236, 0.16);
+    }
+
+    /* 正文内容区：流体左右 padding，避免断点硬切 */
+    .report-body {
+      padding: 32px clamp(16px, calc(16px + (100vw - 390px) * 32 / 570), 48px) 48px;
+    }
+
+    /* 锚点目标自身必须设 scroll-margin-top，覆盖 section 与 h2/h3/h4 */
+    section[id], h2[id], h3[id], h4[id] {
+      scroll-margin-top: var(--anchor-offset);
+    }
+
+    .report-section {
+      margin-bottom: 36px;
+    }
+
+    .report-section h2 {
+      margin: 0 0 16px;
+      font-size: 21px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .report-section h2 .sec-num {
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    .report-section h3 {
+      margin: 22px 0 10px;
+      font-size: 16.5px;
+      line-height: 1.45;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .report-body p {
+      margin: 0 0 12px;
+      color: var(--text-primary);
+    }
+
+    .report-body ul, .report-body ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    .report-body li { margin-bottom: 6px; }
+
+    /* 原文链接：任意字符断行，防止长 URL 撑破窄屏 */
+    .report-body a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* 元信息区：标签—值独占一行，避免键值表窄屏裁切 */
+    .meta-list {
+      margin: 0 0 28px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .meta-item {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 14px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .meta-value {
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    /* 提示框 */
+    .callout {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: #FFF9F2;
+      border-left: 3px solid var(--accent-bar);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    /* 表格：separate + 单侧边框 + 四角圆角由首末单元格承担，严禁 collapse 裁切四角 */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 8px;
+      margin: 16px 0 20px;
+    }
+
+    .report-table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-right: 1px solid var(--border-table);
+      border-bottom: 1px solid var(--border-table);
+    }
+
+    .report-table th {
+      background: #171717;
+      color: #FFFFFF;
+      font-weight: 600;
+      border-top: 1px solid var(--border-table);
+    }
+
+    .report-table th:first-child,
+    .report-table td:first-child {
+      border-left: 1px solid var(--border-table);
+    }
+
+    .report-table thead tr:first-child th:first-child { border-top-left-radius: 8px; }
+    .report-table thead tr:first-child th:last-child  { border-top-right-radius: 8px; }
+    .report-table tbody tr:last-child td:first-child  { border-bottom-left-radius: 8px; }
+    .report-table tbody tr:last-child td:last-child   { border-bottom-right-radius: 8px; }
+
+    /* 案例卡片：限定作用域，不污染目录 */
+    .case-card {
+      margin: 16px 0;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .case-card .case-header {
+      padding: 16px 18px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .case-card .case-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .case-card .case-index {
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .case-card .case-no {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 13.5px;
+      margin-left: 6px;
+    }
+
+    .case-card .case-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-court  { background: #EFF6FF; color: #1D4ED8; }
+    .badge-date   { background: #ECFEFF; color: #0E7490; }
+    .badge-status { background: #ECFDF5; color: #047857; }
+    .badge-effect { background: #F5F3FF; color: #6D28D9; }
+
+    .case-card .case-body {
+      padding: 14px 18px;
+      font-size: 14px;
+    }
+
+    /* 报告结束区与底部滚动留白 */
+    .report-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .end-spacer { height: 22vh; }
+
+    /* 响应式：<=960px 隐藏目录且同步收为单列并清零 gap */
+    @media (max-width: 960px) {
+      .toc { display: none; }
+      .report-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 24px 16px 40px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .cover-meta { flex-direction: column; gap: 6px; }
+      .meta-item { grid-template-columns: 1fr; gap: 2px; }
+    }
+
+    /* 打印：隐藏顶栏/目录/留白，封面独立分页保留背景色 */
+    @media print {
+      html, body { background: #FFFFFF; }
+      .topbar, .toc, .end-spacer { display: none !important; }
+      .report-layout { display: block; padding: 0; max-width: none; }
+      .report-card { border: none; box-shadow: none; border-radius: 0; overflow: visible; }
+      .cover {
+        min-height: 92vh;
+        border-radius: 0;
+        break-after: page;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .report-table th {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">{{机构名称或法律工作台}} · {{报告简称}}</div>
+      <div class="topbar-tag">{{保密等级或版本说明}}</div>
+    </div>
+  </header>
+
+  <div class="report-layout">
+    <nav class="toc" aria-label="报告目录">
+      <div class="toc-title">目录</div>
+      <ul class="toc-inner">
+        <li class="toc-item active"><a href="#sec-1">一、执行摘要</a></li>
+        <li class="toc-item"><a href="#sec-2">二、核心分析与依据</a></li>
+        <li class="toc-item toc-sub"><a href="#sec-2-1">2.1 法律依据与核查对照</a></li>
+        <li class="toc-item toc-sub"><a href="#sec-2-2">2.2 典型案例参考</a></li>
+        <li class="toc-item"><a href="#sec-3">三、风险提示与行动建议</a></li>
+      </ul>
+    </nav>
+
+    <main class="report-card">
+      <section class="cover">
+        <div class="cover-content">
+          <div class="cover-kicker">{{报告类型，如：法律研究报告 / 专项合规评估}}</div>
+          <h1 class="cover-title">{{报告主标题}}</h1>
+          <p class="cover-subtitle">{{不超过45字的核心摘要}}</p>
+          <div class="cover-meta">
+            <span>出具日期：{{YYYY-MM-DD}}</span>
+            <span>适用法域：{{中国内地 / 具体法域}}</span>
+            <span>材料基准日：{{YYYY-MM-DD}}</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="report-body">
+        <div class="meta-list">
+          <div class="meta-item"><div class="meta-label">委托方／对象</div><div class="meta-value">{{委托方或审查对象}}</div></div>
+          <div class="meta-item"><div class="meta-label">材料范围</div><div class="meta-value">{{实际审阅的材料清单与缺失项}}</div></div>
+          <div class="meta-item"><div class="meta-label">法律基准</div><div class="meta-value">{{核验截止时点与主要依据}}</div></div>
+        </div>
+
+        <section id="sec-1" class="report-section">
+          <h2><span class="sec-num">01</span>执行摘要</h2>
+          <p>{{核心结论与直接建议。}}</p>
+          <div class="callout"><strong>关键边界提示：</strong>{{说明材料局限、待核事实或审阅边界。}}</div>
+        </section>
+
+        <section id="sec-2" class="report-section">
+          <h2><span class="sec-num">02</span>核心分析与依据</h2>
+
+          <h3 id="sec-2-1">2.1 法律依据与核查对照</h3>
+          <div class="table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>核查维度</th>
+                  <th>事实／条款现状</th>
+                  <th>法律依据</th>
+                  <th>风险等级与建议</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{{维度示例}}</td>
+                  <td>{{现状描述}}</td>
+                  <td>{{法规全称及条号}}</td>
+                  <td>{{高／中／低及处理动作}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="sec-2-2">2.2 典型案例参考</h3>
+          <article class="case-card">
+            <div class="case-header">
+              <div class="case-title">
+                <span class="case-index">案例 1</span>{{案件完整标题}}<span class="case-no">{{（202X）XX民终XXXX号}}</span>
+              </div>
+              <div class="case-badges">
+                <span class="badge badge-court">{{审理法院}}</span>
+                <span class="badge badge-date">{{裁判日期}}</span>
+                <span class="badge badge-status">{{审理程序}}</span>
+                <span class="badge badge-effect">{{效力／参考层级}}</span>
+              </div>
+            </div>
+            <div class="case-body">
+              <p><strong>裁判要点：</strong>{{概括可回溯原文的裁判理由。}}</p>
+              <p><strong>来源：</strong><a href="https://example.com" target="_blank" rel="noopener noreferrer" title="https://example.com">{{来源站点或文书标题}}</a></p>
+            </div>
+          </article>
+        </section>
+
+        <section id="sec-3" class="report-section">
+          <h2><span class="sec-num">03</span>风险提示与行动建议</h2>
+          <ol>
+            <li>{{按优先级列出可执行行动项。}}</li>
+          </ol>
+        </section>
+
+        <footer class="report-footer">
+          <span>报告结束</span>
+          <span>本文件为律师审阅工作草稿，正式对外使用前请核验现行法规与原始材料。</span>
+        </footer>
+        <div class="end-spacer" aria-hidden="true"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var toc = document.querySelector(".toc");
+      var links = Array.prototype.slice.call(document.querySelectorAll(".toc-item a[href^='#']"));
+      if (!links.length) return;
+
+      var items = links.map(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        return { li: a.parentElement, a: a, target: document.getElementById(id) };
+      }).filter(function (x) { return x.target; });
+      if (!items.length) return;
+
+      function findScrollContainer(el) {
+        var cur = el ? el.parentElement : null;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+          var style = window.getComputedStyle(cur);
+          var oy = style.overflowY;
+          if ((oy === "auto" || oy === "scroll") && cur.scrollHeight > cur.clientHeight + 2) {
+            return cur;
+          }
+          cur = cur.parentElement;
+        }
+        return document.scrollingElement || document.documentElement;
+      }
+
+      var bodyEl = document.querySelector(".report-body") || document.body;
+      var sc = findScrollContainer(bodyEl);
+      var isRoot = (sc === document.scrollingElement || sc === document.documentElement || sc === document.body);
+      var locked = false;
+      var unlockTimer = null;
+
+      function ensureActiveVisible(li) {
+        if (!toc || !li) return;
+        var tocRect = toc.getBoundingClientRect();
+        var liRect = li.getBoundingClientRect();
+        if (liRect.top < tocRect.top + 4) {
+          toc.scrollTop -= (tocRect.top - liRect.top + 4);
+        } else if (liRect.bottom > tocRect.bottom - 4) {
+          toc.scrollTop += (liRect.bottom - tocRect.bottom + 4);
+        }
+      }
+
+      function setActive(idx) {
+        items.forEach(function (it, i) {
+          it.li.classList.toggle("active", i === idx);
+        });
+        ensureActiveVisible(items[idx].li);
+      }
+
+      function update() {
+        if (locked) return;
+        var scRect = isRoot ? { top: 0 } : sc.getBoundingClientRect();
+        var scTop = isRoot ? (window.pageYOffset || document.documentElement.scrollTop || 0) : sc.scrollTop;
+        var clientH = isRoot ? window.innerHeight : sc.clientHeight;
+        var scrollH = isRoot ? document.documentElement.scrollHeight : sc.scrollHeight;
+
+        if (scTop + clientH >= scrollH - 4) {
+          setActive(items.length - 1);
+          return;
+        }
+
+        var threshold = 96;
+        var cur = -1;
+        for (var i = 0; i < items.length; i++) {
+          var r = items[i].target.getBoundingClientRect();
+          if (r.top - scRect.top <= threshold) {
+            cur = i;
+          }
+        }
+        setActive(cur < 0 ? 0 : cur);
+      }
+
+      function unlockAndSync() {
+        if (!locked) return;
+        locked = false;
+        if (unlockTimer) { clearTimeout(unlockTimer); unlockTimer = null; }
+        update();
+      }
+
+      items.forEach(function (it, idx) {
+        it.a.addEventListener("click", function (e) {
+          e.preventDefault();
+          locked = true;
+          setActive(idx);
+          if (unlockTimer) clearTimeout(unlockTimer);
+          unlockTimer = setTimeout(unlockAndSync, 6000);
+          it.target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      var scrollTarget = isRoot ? window : sc;
+      window.addEventListener("scroll", update, { passive: true });
+      if (!isRoot) sc.addEventListener("scroll", update, { passive: true });
+      scrollTarget.addEventListener("scrollend", unlockAndSync);
+      ["wheel", "touchmove", "keydown"].forEach(function (evt) {
+        window.addEventListener(evt, unlockAndSync, { passive: true });
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
