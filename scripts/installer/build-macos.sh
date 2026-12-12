@@ -54,6 +54,12 @@ trap cleanup EXIT
 
 mkdir -p "${OUT_DIR}" "${MOUNT_DIR}"
 
+echo "[build-macos] Packing @dsh-for-law/legal-suite tarball..."
+PACK_DIR="${WORK_DIR}/pack"
+mkdir -p "${PACK_DIR}"
+TGZ_NAME="$(cd "${REPO_ROOT}" && npm pack --pack-destination "${PACK_DIR}" | tail -n 1 | tr -d '\r')"
+node "${REPO_ROOT}/scripts/sync-rm2trash.mjs" --verify-archive "${PACK_DIR}/${TGZ_NAME}"
+
 echo "[build-macos] Downloading official DeepSeek Harness DMG..."
 UPSTREAM_DMG="${WORK_DIR}/deepseek-harness-upstream.dmg"
 curl -fSL --retry 3 --retry-delay 5 -o "${UPSTREAM_DMG}" "${DSH_MAC_URL}"
@@ -91,10 +97,6 @@ hdiutil detach "${MOUNT_DIR}" >/dev/null
 echo "[build-macos] Verifying preserved upstream signature..."
 codesign --verify --deep --strict --verbose=2 "${PAYLOAD_ROOT}/Applications/${APP_NAME}"
 
-echo "[build-macos] Packing @dsh-for-law/legal-suite tarball..."
-PACK_DIR="${WORK_DIR}/pack"
-mkdir -p "${PACK_DIR}"
-TGZ_NAME="$(cd "${REPO_ROOT}" && npm pack --pack-destination "${PACK_DIR}" | tail -n 1 | tr -d '\r')"
 cp "${PACK_DIR}/${TGZ_NAME}" "${PAYLOAD_ROOT}/Library/Application Support/DSH Legal Suite/${TGZ_NAME}"
 
 cat > "${PAYLOAD_ROOT}/Library/Application Support/DSH Legal Suite/bundle-meta.env" <<EOF

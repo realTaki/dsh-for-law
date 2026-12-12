@@ -45,7 +45,16 @@
 - id: ui-sidebar-terminal
   disabled: true
 
+# Replace the Host filesystem provider, so native ctx.fs removals don't
+# bypass the legal preset's rm adapter. Never keep the permanent backend as fallback.
+- id: fs-sandbox
+  name: '@deepseek-ai/dsh-fs-sandbox'
+  disabled: true
+
 - insert:
+    - id: law-rm2trash-fs
+      name: '@dsh-for-law/legal-suite/plugins/rm2trash/fs-backend'
+
     # Official Computer Use composition, limited to macOS Hosts and PTC sessions.
     - id: cua-provider-registry
       name: '@deepseek-ai/dsh-computer-use'
@@ -110,8 +119,8 @@
               maxBytes: 65536
           - id: time-context
             name: '@deepseek-ai/dsh-time-context'
-          # No shell/PTY/delegation or patch-based file removal. The guard also
-          # denies unreviewed tools inherited from the Host (including generic MCP).
+          # `bash` only accepts literal rm; no real shell, PTY or delegation.
+          # Keep unreviewed Host tools and native apply_patch out of this preset.
           - id: law-safe-trash
             name: '@dsh-for-law/legal-suite/plugins/safe-trash'
           - id: tool-fs

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "submodule": "vendor/dsh-rm2trash",
+  "commit": "b7479bff31ee04302e7a69c581d8a5eb745cde92",
+  "files": [
+    {
+      "source": "src/index.js",
+      "destination": "index.js",
+      "sha256": "562583ed875d28dd411a32eb9a7ad3949fdf8a92a23773434df2dd47fb4e6663"
+    },
+    {
+      "source": "src/fs-backend.js",
+      "destination": "fs-backend.js",
+      "sha256": "f6c0c2fabe22c1fc4e0650b816847fac2651b1f7fccae908580f7413540eadab"
+    },
+    {
+      "source": "src/rm-command.js",
+      "destination": "rm-command.js",
+      "sha256": "75d873d31b4dbdaf83d98b9266c98ab4b7613d68afd1d8c99c4b8de2cded2232"
+    },
+    {
+      "source": "src/target.js",
+      "destination": "target.js",
+      "sha256": "bc3acd30d36ea5626a8d4caacebb6da871eca67529a4bc8c7622a14ca89337e6"
+    },
+    {
+      "source": "src/native.js",
+      "destination": "native.js",
+      "sha256": "a603beb9ad4024810535e0ec6857420728306848e81e9250df88b7dcea06e3a6"
+    },
+    {
+      "source": "src/windows-recycle.ps1",
+      "destination": "windows-recycle.ps1",
+      "sha256": "d00521fc9c2ac27dffdd5ec2c2a2ec72ad3495c53cf33100770e890e3d335afb"
+    }
+  ]
+}

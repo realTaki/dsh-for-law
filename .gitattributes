@@ -1,2 +1,4 @@
-# The Host verifies the exact shipped Windows recycle helper bytes.
-plugins/safe-trash/windows-recycle.ps1 text eol=lf
+# Preserve the pinned runtime projection byte-for-byte on Windows too.
+plugins/rm2trash/*.js text eol=lf
+plugins/rm2trash/*.json text eol=lf
+plugins/rm2trash/*.ps1 text eol=lf

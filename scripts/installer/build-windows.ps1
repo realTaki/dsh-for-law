@@ -24,6 +24,22 @@ $WorkDir = Join-Path $env:TEMP ("dsh-law-win-build-" + [Guid]::NewGuid().ToStrin
 New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
 
 try {
+  $PackDir = Join-Path $WorkDir "pack"
+  New-Item -ItemType Directory -Force -Path $PackDir | Out-Null
+  Write-Host "[build-windows] Packing @dsh-for-law/legal-suite tarball..."
+  Push-Location $RepoRoot
+  try {
+    $packOutput = & npm pack --pack-destination $PackDir
+    if ($LASTEXITCODE -ne 0) { throw "npm pack failed with exit code $LASTEXITCODE" }
+    $TgzName = ($packOutput | Select-Object -Last 1).Trim()
+  } finally {
+    Pop-Location
+  }
+  $TgzPath = Join-Path $PackDir $TgzName
+  if (-not (Test-Path -LiteralPath $TgzPath -PathType Leaf)) { throw "Expected tarball not found at $TgzPath" }
+  & node (Join-Path $RepoRoot "scripts\sync-rm2trash.mjs") --verify-archive $TgzPath
+  if ($LASTEXITCODE -ne 0) { throw "rm2trash tarball verification failed with exit code $LASTEXITCODE" }
+
   $UpstreamExe = Join-Path $WorkDir "deepseek-harness-upstream.exe"
   Write-Host "[build-windows] Downloading official DeepSeek Harness Windows installer..."
   Invoke-WebRequest -Uri $DshWinUrl -OutFile $UpstreamExe -UseBasicParsing
@@ -46,20 +62,6 @@ try {
     }
     Write-Host "[build-windows] SHA-512 verified."
   }
-
-  $PackDir = Join-Path $WorkDir "pack"
-  New-Item -ItemType Directory -Force -Path $PackDir | Out-Null
-  Write-Host "[build-windows] Packing @dsh-for-law/legal-suite tarball..."
-  Push-Location $RepoRoot
-  try {
-    $packOutput = & npm pack --pack-destination $PackDir
-    if ($LASTEXITCODE -ne 0) { throw "npm pack failed with exit code $LASTEXITCODE" }
-    $TgzName = ($packOutput | Select-Object -Last 1).Trim()
-  } finally {
-    Pop-Location
-  }
-  $TgzPath = Join-Path $PackDir $TgzName
-  if (-not (Test-Path $TgzPath)) { throw "Expected tarball not found at $TgzPath" }
 
   # Locate Inno Setup compiler (pre-installed on GitHub Actions windows-latest).
   $Iscc = @(

@@ -22,6 +22,10 @@ plugin_manager
 
 安装会执行 Host 插件代码，应按 DSH 的正常权限与构建脚本审批流程操作。
 
+### 回收插件随包预装
+
+`vendor/dsh-rm2trash` 固定独立仓库的源码提交。根包只分发 `plugins/rm2trash` 的运行时镜像；即使 Git 归档或离线 `.tgz` 不含子模块检出内容，用户也不需要额外安装。维护者更新 gitlink 后运行 `node scripts/sync-rm2trash.mjs --sync` 并一起提交镜像。CI 从固定子模块提交核验镜像；更换上游 DSH 时须重验文件服务的内部回收接点。
+
 ## 自动更新法律套件
 
 1. 在支持 Git bundle 更新的 DSH（本实现按 `0.2.2-rc.5` 的接口开发）中，用「插件 → 添加插件」安装一个**已经包含更新器**的可信版本。安装地址形如 `git+https://github.com/realTaki/dsh-for-law.git#<40 位提交 SHA>`，请先把占位符替换为该 GitHub Release 对应的实际提交。旧版本若用分支、标签或本地链接安装，请先记录当前配置，再用 DSH 插件管理器移除旧包并按 SHA 重新安装；无需修改 profile 清单。

@@ -54,10 +54,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Initialize pinned rm2trash source only
+        run: git submodule update --init --checkout -- vendor/dsh-rm2trash
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Verify pinned rm2trash projection
+        run: node scripts/sync-rm2trash.mjs --check
 
       - name: Check upstream DSH Desktop feeds and local suite version
         id: upstream
@@ -94,6 +100,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Initialize pinned rm2trash source only
+        run: git submodule update --init --checkout -- vendor/dsh-rm2trash
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -136,6 +145,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Initialize pinned rm2trash source only
+        run: git submodule update --init --checkout -- vendor/dsh-rm2trash
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

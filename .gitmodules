@@ -4,3 +4,6 @@
 [submodule "optional-connectors/qcc-legal"]
 	path = optional-connectors/qcc-legal
 	url = https://github.com/duhu2000/qcc-mcp-legal-oauth.git
+[submodule "vendor/dsh-rm2trash"]
+	path = vendor/dsh-rm2trash
+	url = https://github.com/realTaki/dsh-rm2trash.git

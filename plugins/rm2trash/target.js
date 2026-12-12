@@ -6,7 +6,7 @@ const unsafe = /[\p{Cc}\p{Cf}\u2028\u2029\uD800-\uDFFF*?]/u;
 const trashDirectory = /^(?:\.trash(?:es|-\d+)?|\$recycle\.bin)$/i;
 const windowsDevice = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i;
 
-function invalidPath() { return new Error('仅可指定会话原始工作目录内的一份普通文件；不接受链接、目录、通配符或特殊路径。'); }
+function invalidPath() { return new Error('Specify one regular file inside the original session directory. Links, directories, wildcards, and special paths are not accepted.'); }
 
 function segments(value, p, windows) {
   if (typeof value !== 'string' || !value || unsafe.test(value)) throw invalidPath();

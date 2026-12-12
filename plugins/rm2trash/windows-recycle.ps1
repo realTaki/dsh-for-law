@@ -7,8 +7,8 @@ try {
         $PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1 -or $args.Count -ne 0) {
         throw 'Unsupported interpreter or arguments.'
     }
-    $encoded = [Environment]::GetEnvironmentVariable('DSH_LAW_TRASH_PATH', 'Process')
-    [Environment]::SetEnvironmentVariable('DSH_LAW_TRASH_PATH', $null, 'Process')
+    $encoded = [Environment]::GetEnvironmentVariable('DSH_RM2TRASH_PATH', 'Process')
+    [Environment]::SetEnvironmentVariable('DSH_RM2TRASH_PATH', $null, 'Process')
     if (-not $encoded -or $encoded.Length -gt 696) { throw 'Invalid input.' }
     $bytes = [Convert]::FromBase64String($encoded)
     if ([Convert]::ToBase64String($bytes) -cne $encoded) { throw 'Invalid input.' }
@@ -25,7 +25,7 @@ using System.Threading;
 using Microsoft.Win32.SafeHandles;
 
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-namespace DshLawTrash {
+namespace DshRm2Trash {
     // Win32 COM ABI: enum/flags/HRESULT are 32 bits, BOOL is 32 bits, and
     // unused interface arguments are pointer-sized. Keep the SDK vtable order.
     [ComImport, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -323,7 +323,7 @@ namespace DshLawTrash {
     }
 }
 '@
-    [DshLawTrash.Recycle]::Run($path)
+    [DshRm2Trash.Recycle]::Run($path)
     $stdout = [Console]::OpenStandardOutput()
     $status = [Text.Encoding]::ASCII.GetBytes("RECYCLED`n")
     $stdout.Write($status, 0, $status.Length)
