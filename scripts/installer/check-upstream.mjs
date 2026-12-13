@@ -14,14 +14,44 @@ const TARGETS = {
 };
 
 /**
+ * Turns YAML block scalars (`key: >-` or `key: |` followed by indented lines)
+ * into one `key: value` line, so the line-based parser below can read them.
+ * electron-builder writes long URLs and sha512 values this way.
+ */
+function joinBlockScalars(lines) {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^(\s*(?:-\s+)?)([A-Za-z0-9_-]+):\s*([>|])[+-]?\s*$/.exec(lines[i]);
+    if (!m) {
+      out.push(lines[i]);
+      continue;
+    }
+    const keyIndent = m[1].length;
+    const body = [];
+    while (i + 1 < lines.length) {
+      const next = lines[i + 1];
+      const indent = next.length - next.trimStart().length;
+      if (next.trim() && indent <= keyIndent) break;
+      body.push(next.trim());
+      i++;
+    }
+    while (body.length && !body[body.length - 1]) body.pop();
+    const value = m[3] === '>' ? body.join(' ') : body.join('\n');
+    out.push(`${m[1]}${m[2]}: ${value}`);
+  }
+  return out;
+}
+
+/**
  * Minimal parser for electron-updater YAML feeds (stable.yml / stable-mac.yml).
  * Extracts top-level version/path/sha512 and the first matching installer entry in `files:`.
+ * `matchedExt` is false when no entry in `files:` ends with `preferredExt`.
  */
 export function parseUpdateFeedYaml(yamlText, preferredExt) {
   if (typeof yamlText !== 'string' || !yamlText.trim()) {
     throw new Error('Empty update feed YAML');
   }
-  const lines = yamlText.replace(/\r\n/g, '\n').split('\n');
+  const lines = joinBlockScalars(yamlText.replace(/\r\n/g, '\n').split('\n'));
   let version = '';
   let topPath = '';
   let topSha512 = '';
@@ -92,7 +122,8 @@ export function parseUpdateFeedYaml(yamlText, preferredExt) {
     throw new Error('Missing installer URL/path in update feed YAML');
   }
 
-  return { version, url, sha512 };
+  const matchedExt = !preferredExt || url.toLowerCase().endsWith(preferredExt);
+  return { version, url, sha512, matchedExt };
 }
 
 export function resolveArtifactUrl(rawUrl, target, origin = ORIGIN) {
@@ -108,7 +139,7 @@ export function buildReleaseTag({ lawVersion, dshVersion, shortSha }) {
   return `desktop-v${sanitize(lawVersion)}-dsh-${sanitize(dshVersion)}-${sanitize(shortSha)}`;
 }
 
-async function fetchFeed(target, { origin = ORIGIN, channel = CHANNEL, fetchImpl = globalThis.fetch } = {}) {
+export async function fetchFeed(target, { origin = ORIGIN, channel = CHANNEL, fetchImpl = globalThis.fetch } = {}) {
   const meta = TARGETS[target];
   if (!meta) throw new Error(`Unsupported target: ${target}`);
   const feedUrl = `${origin.replace(/\/+$/, '')}/dsh-desk/feeds/${target}/${channel}${meta.suffix}`;
@@ -120,12 +151,30 @@ async function fetchFeed(target, { origin = ORIGIN, channel = CHANNEL, fetchImpl
   }
   const text = await res.text();
   const parsed = parseUpdateFeedYaml(text, meta.ext);
+  let url = resolveArtifactUrl(parsed.url, target, origin);
+  let sha512 = parsed.sha512 || '';
+  if (!parsed.matchedExt) {
+    // The macOS feed may list only the .zip used for in-app updates, while the
+    // .dmg is still published next to it under the same name.
+    const sibling = url.replace(/\.[A-Za-z0-9]+$/, meta.ext);
+    const head = await fetchImpl(sibling, {
+      method: 'HEAD',
+      headers: { 'User-Agent': 'dsh-for-law-desktop-ci' },
+    });
+    if (!head.ok) {
+      throw new Error(`${feedUrl} lists no ${meta.ext} file and ${sibling} returned HTTP ${head.status}`);
+    }
+    console.error(`[check-upstream] ${feedUrl} lists no ${meta.ext} file; using ${sibling} (no checksum in the feed for it)`);
+    url = sibling;
+    // The feed's checksum belongs to the other file.
+    sha512 = '';
+  }
   return {
     target,
     feedUrl,
     version: parsed.version,
-    url: resolveArtifactUrl(parsed.url, target, origin),
-    sha512: parsed.sha512 || '',
+    url,
+    sha512,
   };
 }
 
