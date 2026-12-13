@@ -13,10 +13,10 @@
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
 | 合同/协议 | [通用合同协议起草指南](documents/ordinary/contracts/general-contract/GUIDE.md) | [通用商事合同协议模板（非官方）](documents/ordinary/contracts/general-contract/TEMPLATE.md) |
-| 劳动合同（通用） | [劳动合同起草指南](documents/ordinary/contracts/labor-contract/GUIDE.md) | [劳动合同（通用）示范文本（人社部）](documents/ordinary/contracts/labor-contract/TEMPLATE.md) |
+| 劳动合同（通用） | [劳动合同起草指南](documents/ordinary/contracts/labor-contract/GUIDE.md) | [劳动合同（通用）示范文本（人社部）](documents/ordinary/contracts/labor-contract/TEMPLATE.md) / [Word 官方原版](documents/ordinary/contracts/labor-contract/TEMPLATE.docx) |
 | 保密协议（NDA） | [保密协议起草指南](documents/ordinary/contracts/nda/GUIDE.md) | [保密协议（NDA）模板（非官方）](documents/ordinary/contracts/nda/TEMPLATE.md) |
 | 股权转让协议 | [股权转让协议起草指南](documents/ordinary/contracts/equity-transfer/GUIDE.md) | [股权转让协议模板（非官方·适配2024新公司法）](documents/ordinary/contracts/equity-transfer/TEMPLATE.md) |
-| 技术开发/委托服务合同 | [技术开发合同起草指南](documents/ordinary/contracts/tech-development/GUIDE.md) | [技术开发（委托）合同示范文本（科技部）](documents/ordinary/contracts/tech-development/TEMPLATE.md) |
+| 技术开发/委托服务合同 | [技术开发合同起草指南](documents/ordinary/contracts/tech-development/GUIDE.md) | [技术开发（委托）合同示范文本（科技部）](documents/ordinary/contracts/tech-development/TEMPLATE.md) / [Word 官方原版](documents/ordinary/contracts/tech-development/TEMPLATE.docx) |
 | 城镇房屋租赁合同 | [城镇房屋租赁合同起草指南](documents/ordinary/contracts/housing-lease/GUIDE.md) | [城镇房屋租赁合同示范文本（市场监管总局2025版）](documents/ordinary/contracts/housing-lease/TEMPLATE.md) |
 
 ### 民事诉讼（8 项）
