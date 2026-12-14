@@ -118,6 +118,7 @@ def fingerprint(info):
     # copy of it from the directory entry: on windows-latest about one freshly
     # written file in ten differed from fstat() by ~2 ms. It does not signal a
     # change; device, file ID, size and modification time do, and they agree.
+    # Keep the POSIX metadata-change timestamp in the non-Windows check.
     if os.name == 'nt':
         return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
