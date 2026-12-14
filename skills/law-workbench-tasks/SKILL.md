@@ -12,6 +12,9 @@ description: 单点办案事务：把已有转写稿或记录整理成纪要、�
 | 「把笔录／转写稿整理成时间线」「把会谈记录提炼成纪要、行动项」 | [文本记录整理](../tasks/intake-and-analysis/transcript-notes.md) | 录音转写、完整庭审笔录或已认定事实 |
 | 「把这堆咨询材料整理成接案摘要」「列出还缺什么证据和问题」 | [接案材料整理](../tasks/intake-and-analysis/matter-intake.md) | 正式法律意见结论、正式利冲核查或受理决定 |
 | 「批量审这几份合同并抽字段做表」「做个一行一文件的审查矩阵」 | [多文档表格化审阅](../tasks/intake-and-analysis/tabular-review.md) | 替代人工通读原件或自动批量改稿 |
+| 「做一份交易交割检查表」「看哪些交割先决条件在阻碍交割」 | [交易交割检查表与关键路径追踪](../tasks/intake-and-analysis/closing-checklist.md)（配 `closing_tracker.py` 与[状态模板](../tasks/intake-and-analysis/closing-checklist-refs/closing-status-report.md)） | 代替出具“已可交割”正式认证或起草交割文件 |
+| 「把股权尽调底稿全量入账并做八栏证据矩阵」「排查尽调矛盾断点」 | [尽调底稿全量入账与八栏证据矩阵](../tasks/intake-and-analysis/diligence-evidence-matrix.md)（配[矩阵模板](../tasks/intake-and-analysis/diligence-evidence-matrix-refs/diligence-matrix-template.md)） | 单份合同摘要（走 `law-contract`）或未经复核的对外尽调报告 |
+| 「起草一份中国法律服务方案和报价底稿」「复算律师费与付款节点」 | [中国律师法律服务方案与报价底稿](../tasks/writing-and-output/legal-service-proposal.md)（配 `fee_budget_calc.py` 与[双层模板](../tasks/writing-and-output/legal-service-proposal-refs/proposal-template.md)） | 商业采购价款审查、未核查直接推荐风险代理或擅自对外报价 |
 | 「把这份法务意见翻译给老板／采购／客户看」「写两百字大白话结论」 | [业务与客户版摘要](../tasks/writing-and-output/stakeholder-summary.md) | 完整法律备忘录或对外无脱敏披露 |
 | 「这篇法律文稿太像 AI 写的，帮我去去 AI 味」 | [中文文稿去 AI 味润色](../tasks/writing-and-output/de-ai-polish.md) | 重写文章结构、修改法条或编造事实 |
 | 「把这份法律报告做成单文件 HTML／可交互网页版」 | [单文件 HTML 法律报告](../tasks/writing-and-output/html-report.md) | 未点名 HTML 时的默认交付格式，或通用营销网站 |
