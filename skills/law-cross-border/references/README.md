@@ -24,3 +24,12 @@
   - [专利 FTO（自由实施）分析与侵权风险评估](international-ip/patent-fto-analysis.md)
 
 通用国际商事合同参考目前继续复用 `../../law-contract/references/` 中已迁入的 [CUAD 41 类风险清单](../../law-contract/references/cuad-41-checklist.md)、[NDA 审查参考](../../law-contract/references/nda-review.md)与[SaaS-MSA 审查参考](../../law-contract/references/saas-msa-review.md)，不重复复制。
+
+## 配套模板与确定性校验脚本
+
+- **独立模板库**：见 [涉外模板库索引](../templates/README.md)（已收录 5 套双语交付模板）。
+- **确定性校验与批量处理脚本**（防止 LLM 输出出现日期错算、占位符漏填、评分越界或误报未清洗）：
+  - [海外商标期限计算与批量监控脚本](../scripts/overseas_trademark_deadlines.py)（9 国续展/宽展/宣誓/异议期限计算 + CSV 批量处理）
+  - [GDPR 数据泄露 72 小时与风险分级计算脚本](../scripts/gdpr_breach_assessor.py)（T0 截止时间校验 + 33/34 条通报门槛判定）
+  - [隐私声明与 Cookie 政策合规完整性校验脚本](../scripts/privacy_notice_checker.py)（Art. 13/14 必备要素、占位符漏填与结构漂移检查）
+  - [制裁筛查变体生成与误报初筛脚本](../scripts/sanctions_variants.py)（Mode A/B 名称变体生成 + Stage 2.5 误报规则预检）

@@ -23,3 +23,7 @@
 - [海外商标续展与期限预警](../references/international-ip/trademark-renewal-alert.md)：美／欧／英／日／韩／加／澳／新及马德里续展与宽展期、美国 Section 8/15 宣誓节点及客户提醒函模板。
 - [海外商标申请监控与异议提醒](../references/international-ip/trademark-opposition-alert.md)：美／欧／英／日／韩／澳等国商标异议期与官费规则、近似比对、异议必要性评估与提醒函。
 - [专利 FTO（自由实施）分析与侵权风险评估](../references/international-ip/patent-fto-analysis.md)：产品出海前技术拆解、专利有效性评估、侵权比对、风险分级、规避设计与许可谈判策略。
+
+## 确定性计算与批量处理脚本
+
+- [海外商标期限计算与批量监控脚本](../scripts/overseas_trademark_deadlines.py)：按美／欧／英／日／韩／加／澳／新／马德里等 9 大法域法定规则，确定性计算续展期、宽展期、美国 Section 8/15 宣誓期及异议期截止日，支持单条计算与 CSV 批量监控导出，避免 LLM 手算日期漂移。
