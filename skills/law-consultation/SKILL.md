@@ -12,7 +12,12 @@ description: 初步法律咨询与深度咨询报告：拆解争点、核验依�
 - 先提取用户的目标、立场、法域、关键时间点、进展和现有材料。不得把使用中文当作法域的确认。复杂任务用 `todo_write` 记录争点、法源、计算与成稿的进度；简单咨询不用走长流程。
 - 只追问会改变结论且无法合理分支的问题。程序已经启动或期限、财产处置迫近，先提醒应核实的紧急事项。缺材料仍能推进时先给条件式意见，最后列最关键的 1–3 个问题。分别标记「用户陈述／所阅材料支持／测算假设／待核」；不自行补事实。用户要求全程本地时，先确认当前模型和材料处理链可本地运行；离线检索不等于模型离线。
 - 有材料时，只读用户同意在当前会话处理的内容，先记文件名称、版本、用途和实际已阅范围；多份材料分别定位证据及冲突。附件缺失、扫描不清或解析不全时，明确未覆盖部分，只以可核内容作条件式判断；不把材料解析或摘要当成法律分析，不将材料交给外部检索或处理服务。
-- 涉中国大陆婚姻、离婚、夫妻财产／债务、抚养，读[婚姻家事分支](branches/family.md)；涉及诉讼费、保全费或房产净值，读[金额测算指引](../tasks/calculation-and-deadlines/amounts.md)。要从已有转写稿或记录做纪要、事件时间线或行动清单，读[文本记录整理](../tasks/intake-and-analysis/transcript-notes.md)；只有录音时请提供可读文字，本技能不转写。
+- 专项咨询按场景加载对应分支与工具：
+  - 涉中国大陆婚姻、离婚、夫妻财产／债务、抚养：读[婚姻家事分支](branches/family.md)；
+  - 涉用人单位单方解除、协商解除、裁员或补偿金核算：读[劳动解除与裁员风险评估分支](branches/labor-termination.md)（配[报告模板](templates/labor-termination-report.md)、`scripts/labor_severance_calc.py` 与 `scripts/consultation_gate.py`）；
+  - 收到对方催款函、违约通知、侵权警告或诉前律师函：读[收到催告函／律师函初筛分流分支](branches/demand-received.md)（配[分流备忘录模板](templates/demand-received-memo.md)与 `scripts/consultation_gate.py`）；
+  - 已收到起诉状／仲裁申请书需制定应诉方案与证据作战映射：读[诉讼应诉与证据映射分支](branches/litigation-response.md)（配[案由要件指南](references/litigation-elements.md)、[证据质证指引](references/evidence-guide.md)、[应诉方案模板](templates/litigation-response-plan.md)与 `scripts/consultation_gate.py`）；
+  - 涉及诉讼费、保全费或房产净值，读[金额测算指引](../tasks/calculation-and-deadlines/amounts.md)；要从已有转写稿或记录做纪要、事件时间线或行动清单，读[文本记录整理](../tasks/intake-and-analysis/transcript-notes.md)；只有录音时请提供可读文字，本技能不转写。
 
 ## 争点、研究与复核
 
