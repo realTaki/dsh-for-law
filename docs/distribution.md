@@ -2,6 +2,8 @@
 
 ## 安装套件
 
+此版本严格匹配 DSH `0.3.0-rc.2`（含完整预发布后缀）。桌面应用自带运行时；单独运行 DSH 或执行构建时，Node.js 版本须符合 `^24.22.3 || >=26.13.1`。套件与独立回收插件的 `engines.dsh` 必须一致。不要强制启用不兼容包；套件若被跳过，Host 文件服务不会获得回收保护。
+
 - **已安装 DSH**：从 [GitHub Releases](https://github.com/realTaki/dsh-for-law/releases) 下载 `dsh-for-law-legal-suite-*.tgz`，按 `SHA256SUMS.txt` 核对，打开「插件 → 添加插件」并选择本地 `.tgz` 的绝对路径。不要使用 GitHub 自动生成的 **Source code** 压缩包。
 - **本地开发**：检出套件仓库，在根目录运行 `git submodule update --init --checkout -- vendor/dsh-rm2trash` 和 `node scripts/verify-rm2trash.mjs --check`。根目录本身就是 bundle；在「添加插件」里选择其绝对路径。开发链接须先安装根包依赖。不需要初始化 `optional-connectors/`。
 - **Git 地址**：DSH 随附的 pnpm 可把 `github:` 或 `git+https://github.com/...#<SHA>` 解析为 GitHub 源码归档。归档不含子模块内容，即使固定到 SHA 也不能安装此版本。需要用 Git 地址时，只有实际检出 Git 并递归获取子模块的方式才可用，例如有相应凭据的 `git+ssh://git@github.com/realTaki/dsh-for-law.git#<40 位提交 SHA>`；pnpm 会检出全部子模块，连可选连接器也必须可访问。
@@ -28,7 +30,7 @@ npm pack
 node scripts/verify-rm2trash.mjs --verify-archive ./dsh-for-law-legal-suite-<version>.tgz
 ```
 
-将命令中的 `.tgz` 路径换成 `npm pack` 输出的文件名。脚本确认子模块 `HEAD` 等于套件索引中的 gitlink，并逐字节核对工作树和 tarball 的运行文件与固定提交的 Git blob。源码归档不是构建输入。更换上游 DSH 时须重验文件服务的内部回收接点。
+将命令中的 `.tgz` 路径换成 `npm pack` 输出的文件名。脚本确认子模块 `HEAD` 等于套件索引中的 gitlink，并逐字节核对工作树和 tarball 的运行文件与固定提交的 Git blob。源码归档不是构建输入。更换上游 DSH 时，先验证独立插件的文件移除、源文件移动及工具权限，再更新子模块和套件版本约束。构建前运行 `node scripts/installer/check-upstream.mjs --assert-runtime 0.3.0-rc.2` 核对声明；不要只修改版本号。
 
 ## 自动更新法律套件
 
@@ -69,9 +71,9 @@ node scripts/verify-rm2trash.mjs --verify-archive ./dsh-for-law-legal-suite-<ver
 
 ## 桌面版整合安装包 CI
 
-仓库提供 [`.github/workflows/build-desktop-installers.yml`](../.github/workflows/build-desktop-installers.yml)，每天 02:00 UTC（北京时间 10:00）自动检查官方 DSH 桌面版更新源（`https://download.deepseek.com/dsh-desk/feeds/<target>/stable[-mac].yml`）与本仓库提交，有更新时自动构建并发布整合安装包：
+仓库提供 [`.github/workflows/build-desktop-installers.yml`](../.github/workflows/build-desktop-installers.yml)，每天 02:00 UTC（北京时间 10:00）自动检查官方 DSH 桌面版更新源（`https://download.deepseek.com/dsh-desk/feeds/<target>/stable[-mac].yml`）与本仓库提交。**只有 macOS、Windows 两个更新源均与套件及回收插件的固定 DSH 版本完全一致时，才构建和发布整合安装包**。不匹配时跳过两端，`force_build` 仅能绕过重复发布检查，不能绕过兼容性检查。两个平台的独立构建脚本也会在打包前核对版本。
 
-- **macOS（Apple Silicon `.dmg`）**：由 `scripts/installer/build-macos.sh` 下载官方 `.dmg` 并校验 SHA-512，用 `ditto` 原封不动提取 `DeepSeek Harness.app`（保留官方签名并执行 `codesign --verify`），连同本套件 `.tgz` 与 `scripts/installer/macos/postinstall` 打包为 `.pkg` 并封装进 `.dmg`。安装后以当前桌面用户身份将套件预装到默认 `desktop` profile。
+- **macOS（Apple Silicon `.dmg`）**：由 `scripts/installer/build-macos.sh` 下载官方 `.dmg`，核对应用版本，用 `ditto` 原封不动提取 `DeepSeek Harness.app`（保留官方签名并执行 `codesign --verify`），连同本套件 `.tgz` 与 `scripts/installer/macos/postinstall` 打包为 `.pkg` 并封装进 `.dmg`。若更新源列出 `.dmg` 的 SHA-512 则验证该值；仅列出 `.zip` 时不将其校验值用于同名 `.dmg`。安装后以当前桌面用户身份将套件预装到默认 `desktop` profile。
 - **Windows（x64 `.exe`）**：由 `scripts/installer/build-windows.ps1` 和 `scripts/installer/windows/installer.iss` 打包为 Inno Setup 外层安装器，先静默安装原版官方 DSH，再通过内置安装后逻辑将套件预装到默认 `desktop` profile。
 - **统一从随包 `.tgz` 安装**：两种安装器都在构建时对照固定 Git blob 校验包内的回收插件，安装时将该包保存在用户的 `~/.dsh/bundles`，不需要 Git 或 SSH。套件依赖仍可能需要访问 npm registry。CI 同时发布 macOS 构建验证过的同一 `.tgz` 与 `SHA256SUMS.txt`，供已有 DSH 的用户手动安装。桌面整合包发布为 GitHub Prerelease（`--prerelease --latest=false`），不覆盖 `/releases/latest`，也不会触发 `law-auto-update`。
 - **可选签名（GitHub Actions Secrets）**：未配置证书时跳过外层安装器签名直接产出测试包；正式分发可配置 macOS（`APPLE_INSTALLER_CERT_BASE64`、`APPLE_INSTALLER_CERT_PASSWORD`、`APPLE_INSTALLER_IDENTITY`，以及可选 `.dmg` 签名与 `APPLE_ID`/`APPLE_APP_PASSWORD`/`APPLE_TEAM_ID` 公证）与 Windows（`WINDOWS_CERT_BASE64`、`WINDOWS_CERT_PASSWORD`、`WINDOWS_TIMESTAMP_URL`）。

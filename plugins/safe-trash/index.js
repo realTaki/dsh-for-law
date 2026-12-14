@@ -5,10 +5,10 @@ export const name = 'law-safe-trash';
 export const inject = ['tools'];
 export const toolName = 'law_trash_file';
 
-const approvedHostTools = new Set(['working_directory', 'load_workspace_dependencies', 'present']);
+const approvedHostTools = new Set(['working_directory', 'load_workspace_dependencies']);
 const approvedScopedTools = new Set([
-  'read', 'read_image', 'write', 'edit', 'glob', 'grep', 'skill', 'ask_user_question',
-  'web_search', 'web_fetch', 'todo_write', 'office_render', 'office_convert', 'office_recalculate',
+  'read', 'read_image', 'write', 'edit', 'glob', 'grep', 'skill', 'ask_user_question', 'present',
+  'web_search', 'web_fetch', 'todo_write', 'document_render', 'document_convert', 'document_recalculate',
   'law_lookup', 'law_cite_sources', 'law_court_fees', 'contract_diff', 'contract_read',
   'contract_review_publish', 'policy_review_read', 'policy_review_report',
   ...browserOperations.map(operation => `mcp__playwright__${operation}`),
@@ -16,13 +16,13 @@ const approvedScopedTools = new Set([
 const denial = '法律工作台未授权此工具。请按工具说明使用 law_trash_file 或受限 bash 的单条字面 rm；不允许其他 shell 命令、脚本、补丁删除或未经审核的工具。';
 
 export function guardFor(tools, registered = new Map()) {
-  return exec => {
-    if (approvedHostTools.has(exec.name)) return;
-    if (!exec.agent) return denial;
-    const selected = tools.get(exec.name, exec.agent, exec.toolSet);
-    if (registered.has(exec.name)) return selected === registered.get(exec.name) ? undefined : denial;
-    // Never accept stock or same-name third-party bash/trash, even if scoped.
-    if (!approvedScopedTools.has(exec.name) || !selected || selected === tools.get(exec.name)) return denial;
+  return ({ name, agent, definition }) => {
+    // Check what the pipeline actually selected, not a new lookup by agent/name.
+    if (!agent || !definition || definition.name !== name) return denial;
+    if (registered.has(name)) return definition === registered.get(name) ? undefined : denial;
+    // Only compare with the unscoped root to distinguish Host tools from preset tools.
+    if (approvedHostTools.has(name)) return definition === tools.get(name) ? undefined : denial;
+    if (!approvedScopedTools.has(name) || definition === tools.get(name)) return denial;
   };
 }
 

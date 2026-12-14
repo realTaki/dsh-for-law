@@ -22,11 +22,11 @@ function harness({
   events = [], header = {}, selection, fallback = { provider: 'default', model: 'default-model' },
   info = { reasoning: { efforts: [{ id: 'off' }, { id: 'high' }], defaultEffort: 'high' } },
   chunks = answer('What is the applicable limitation period?'),
-  prepareError, observationError,
+  prepareError, observationError, cursor = events.length - 1, eventReadError,
 } = {}) {
   let route;
   let dispose;
-  const calls = { reads: 0, leasesReleased: 0, defaults: 0, prepares: 0, requests: [] };
+  const calls = { reads: 0, ranges: [], leasesReleased: 0, defaults: 0, prepares: 0, requests: [] };
   apply({
     effect(setup) { dispose = setup(); },
     connection: { fetch: { register(value) { route = value; } } },
@@ -38,7 +38,14 @@ function harness({
         if (observationError) throw observationError;
         return {
           header: { id, cwd: '/legal', ...header },
-          events,
+          cursor,
+          data: {
+            async readEvents(from, end) {
+              calls.ranges.push([from, end]);
+              if (eventReadError) throw eventReadError;
+              return events.slice(from, end);
+            },
+          },
           projections: { values: { modelSelection: { next: selection } } },
           [Symbol.dispose]() { calls.leasesReleased++; },
         };
@@ -131,6 +138,17 @@ test('registers one owner-scoped Connection POST and uses one bounded text-only 
   });
 });
 
+test('reads only the observed event suffix, not newer live messages, and releases failed reads', async () => {
+  const h = harness({ events: [user([text('observed')]), user([text('later')])], cursor: 0 });
+  assert.equal((await read(h.send(''))).kind, 'success');
+  assert.deepEqual(h.calls.ranges, [[0, 1]]);
+  assert.deepEqual(JSON.parse(h.calls.requests[0].messages[0].content[0].text).dialogue, [{ role: 'user', text: 'observed' }]);
+  const failed = harness({ eventReadError: new Error('private path') });
+  assert.deepEqual(await read(failed.send('draft')), { kind: 'error', code: 'session-unavailable' });
+  assert.equal(failed.calls.leasesReleased, 1);
+  assert.equal(failed.calls.prepares, 0);
+});
+
 test('only takes the latest step of each completed turn, not earlier assistant prose', async () => {
   const h = harness({ events: [
     user([text('question')]), assistant(1, [text('progress with no tool block')]),
@@ -213,6 +231,7 @@ test('bounds scan, transcript count, individual messages, and serialized bytes',
   assert.ok(Buffer.byteLength(JSON.stringify(framed.dialogue)) <= 12_288);
   const limited = harness({ events: [old, ...noise] });
   assert.deepEqual(await read(limited.send('')), { kind: 'noop', reason: 'no-context' });
+  assert.deepEqual(limited.calls.ranges, [[1, 1025]]);
 });
 
 test('normalizes editor line endings before returning or comparing a suggestion', async () => {

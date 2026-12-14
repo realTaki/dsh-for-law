@@ -55,19 +55,7 @@
     - id: law-rm2trash-fs
       name: '@dsh-for-law/legal-suite/plugins/rm2trash/fs-backend'
 
-    # Official Computer Use composition, limited to macOS Hosts and PTC sessions.
-    - id: cua-provider-registry
-      name: '@deepseek-ai/dsh-computer-use'
-      disabled: !!js process.platform !== 'darwin'
-    - id: cua
-      name: '@deepseek-ai/dsh-experimental-cua-macos'
-      disabled: !!js process.platform !== 'darwin'
-      config:
-        agentPreset: ptc
-    - id: ui-cua
-      name: '@deepseek-ai/dsh-cua'
-      disabled: !!js process.platform !== 'darwin'
-
+    # Computer Use is owned by the Web profile's built-in opt-in setting.
     # Official Voice Input composition. First-run model setup is user-initiated.
     - id: speech-to-text
       name: '@deepseek-ai/dsh-experimental-speech-to-text'
@@ -162,8 +150,8 @@
               allowParallelInProgress: true
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          - id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
           - id: compaction
             name: cordis:group
             group: true

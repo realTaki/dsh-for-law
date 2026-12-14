@@ -14,6 +14,8 @@ if (-not $LawVersion) { throw "LAW_VERSION is required" }
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
+& node (Join-Path $ScriptDir "check-upstream.mjs") --assert-runtime $DshWinVersion
+if ($LASTEXITCODE -ne 0) { throw "Incompatible DSH version: $DshWinVersion" }
 if (-not $OutDir) { $OutDir = Join-Path $RepoRoot "dist-installer" }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 

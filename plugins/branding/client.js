@@ -1,7 +1,7 @@
 window.__ModuleLoader__.load({
   id: '@dsh-for-law/legal-suite',
   factory(require) {
-    const { createElement: h, Fragment: ReactFragment, useEffect, useId, useRef, useState, useSyncExternalStore } = require('react');
+    const { createElement: h, Fragment: ReactFragment, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } = require('react');
     const markSlot = 'sidebar.brand.mark';
     const nameSlot = 'sidebar.brand.name';
     const namespace = 'law-branding';
@@ -896,8 +896,9 @@ window.__ModuleLoader__.load({
         ['session-unavailable', 'unavailable'], ['busy', 'busy'],
       ]);
 
-      function OptimizeButton({ sessionId, inputActions, useInput }) {
+      function OptimizeButton({ sessionId, inputActions, useInput, useDocumentPortal }) {
         useSyncExternalStore(subscribe, snapshot);
+        const Portal = useDocumentPortal();
         const input = useInput(state => state);
         const [view, setView] = useState(null);
         const descriptionId = useId();
@@ -905,19 +906,26 @@ window.__ModuleLoader__.load({
         const heading = useRef(null);
         const active = useRef(null);
         useEffect(() => () => active.current?.abort(), []);
+        const visible = view !== null;
+        useLayoutEffect(() => {
+          if (!visible) return;
+          const modal = dialog.current;
+          modal.showModal();
+          heading.current?.focus();
+          return () => modal.close();
+        }, [visible]);
 
         function dismiss() {
           active.current?.abort();
           active.current = null;
+          // Restore native focus while the portal is still mounted.
           dialog.current?.close();
           setView(null);
         }
 
         async function optimize() {
-          if (active.current || !dialog.current || dialog.current.open || !sessionId || input?.phase !== 'plain') return;
+          if (active.current || visible || !sessionId || input?.phase !== 'plain') return;
           const { draft, draftRev, occurrences } = input;
-          dialog.current.showModal();
-          heading.current?.focus();
           if (inputActions.captureInsertion().draftRev !== draftRev) {
             setView({ status: 'notice', key: 'changedBefore' });
             return;
@@ -970,7 +978,7 @@ window.__ModuleLoader__.load({
               'aria-haspopup': 'dialog', 'aria-describedby': descriptionId,
               disabled: !sessionId || input?.phase !== 'plain', onClick: optimize }, t('title')),
             h('span', { className: 'law-opt-scope', id: descriptionId }, t('scope'))),
-          h('dialog', { ref: dialog, className: 'law-opt-dialog', 'aria-label': t('title'),
+          visible && h(Portal, null, h('dialog', { ref: dialog, className: 'law-opt-dialog', 'aria-label': t('title'),
             onCancel: event => { event.preventDefault(); dismiss(); } },
           h('h2', { ref: heading, tabIndex: -1 }, t('title')),
           h('p', { className: 'law-opt-muted' }, t('scope')),
@@ -985,7 +993,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'law-opt-text', tabIndex: 0 }, view.text)))),
           h('div', { className: 'law-opt-footer' },
             h('button', { type: 'button', onClick: dismiss }, t(view?.status === 'pending' || ready ? 'cancel' : 'close')),
-            ready && h('button', { type: 'button', className: 'law-opt-adopt', onClick: adopt, disabled: changed }, t('adopt')))));
+            ready && h('button', { type: 'button', className: 'law-opt-adopt', onClick: adopt, disabled: changed }, t('adopt'))))));
       }
 
       ctx.slots.inject(optimizeSlot, () => ctx.slots.register({ name: optimizeSlot, id: optimizeNamespace }, props =>
@@ -1014,12 +1022,11 @@ window.__ModuleLoader__.load({
         // Contribute both replacements only while both sidebar slots are declared.
         // Single slots reject equal priorities and render the lowest one. The shipped brand uses 0.
         const priority = -1;
-        // DSH 0.2.2-rc.5 renders this trigger directly, outside the public slots.
-        // Match its local CSS module name without pinning the generated hash.
-        // The adjacent header corner still holds the right-sidebar toggle.
+        // DSH 0.3 renders the session menu factory immediately after the utilities
+        // outlet. Target only that factory root, never its private button classes.
         ctx.effect(() => {
           const style = document.createElement('style');
-          style.textContent = 'div:has(+ [data-conversation-header-corner]) button[data-context-menu-trigger][class*="_headerMenuButton"] { display: none; }';
+          style.textContent = '[data-slot="conversation.session.header.utilities"] + [data-slot-factory="contextMenu.button"] { display: none; }';
           document.head.append(style);
           return () => style.remove();
         });

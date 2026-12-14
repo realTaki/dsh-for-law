@@ -2,7 +2,7 @@
   #define LawVersion "0.1.0"
 #endif
 #ifndef DshVersion
-  #define DshVersion "0.2.2"
+  #error "DshVersion must be passed via /DDshVersion=..."
 #endif
 #ifndef UpstreamExePath
   #error "UpstreamExePath must be passed via /DUpstreamExePath=..."
@@ -120,4 +120,3 @@ begin
   if not RunDshPluginAdd(DshCli, TgzPath) then
     MsgBox('法律套件预装失败，请打开 DeepSeek Harness 后在「插件 → 添加插件」中选择：' + #13#10 + TgzPath, mbError, MB_OK);
 end;
-

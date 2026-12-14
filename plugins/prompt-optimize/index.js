@@ -68,8 +68,7 @@ function recentDialogue(events) {
   const recent = [];
   const completedTurns = new Set();
   let budget = MAX_HISTORY_BYTES - 2; // JSON array delimiters
-  const lowerBound = Math.max(0, events.length - MAX_HISTORY_EVENTS);
-  for (let i = events.length - 1; i >= lowerBound && recent.length < MAX_HISTORY_MESSAGES; i--) {
+  for (let i = events.length - 1; i >= 0 && recent.length < MAX_HISTORY_MESSAGES; i--) {
     const event = events[i];
     if (event.type === 'turn/end' && event.data.reason.kind === 'completed') {
       completedTurns.add(event.data.turn);
@@ -95,8 +94,13 @@ async function readSession(ctx, sessionId, signal) {
     signal.throwIfAborted();
     const { header } = observation;
     if (header.id !== sessionId || !header.cwd || header.origin === 'subagent') return;
+    // Live data may grow after observation. Read only the bounded suffix at
+    // the captured model-selection cut, not the deprecated full events array.
+    const end = observation.cursor + 1;
+    const events = await observation.data.readEvents(Math.max(0, end - MAX_HISTORY_EVENTS), end);
+    signal.throwIfAborted();
     return {
-      dialogue: recentDialogue(observation.events),
+      dialogue: recentDialogue(events),
       selection: observation.projections?.values?.modelSelection?.next,
     };
   } finally {

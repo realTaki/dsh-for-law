@@ -29,6 +29,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 : "${DSH_MAC_URL:?DSH_MAC_URL is required}"
 : "${DSH_MAC_VERSION:?DSH_MAC_VERSION is required}"
 : "${LAW_VERSION:?LAW_VERSION is required}"
+node "${SCRIPT_DIR}/check-upstream.mjs" --assert-runtime "${DSH_MAC_VERSION}"
 
 OUT_DIR="${OUT_DIR:-${REPO_ROOT}/dist-installer}"
 ARCH_LABEL="${ARCH_LABEL:-mac-arm64}"
@@ -85,6 +86,8 @@ if [ -z "${APP_SRC}" ] || [ ! -d "${APP_SRC}" ]; then
 fi
 APP_NAME="$(basename "${APP_SRC}")"
 echo "[build-macos] Found app bundle: ${APP_NAME}"
+APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${APP_SRC}/Contents/Info.plist")"
+node "${SCRIPT_DIR}/check-upstream.mjs" --assert-runtime "${APP_VERSION}"
 
 PAYLOAD_ROOT="${WORK_DIR}/payload"
 mkdir -p "${PAYLOAD_ROOT}/Applications" "${PAYLOAD_ROOT}/Library/Application Support/DSH Legal Suite"

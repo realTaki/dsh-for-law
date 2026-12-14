@@ -4,6 +4,10 @@
   "private": true,
   "description": "A single-install DeepSeek Harness suite of legal plugins and skills.",
   "type": "module",
+  "engines": {
+    "dsh": "0.3.0-rc.2",
+    "node": "^24.22.3 || >=26.13.1"
+  },
   "dependencies": {
     "@playwright/mcp": "0.0.86",
     "zod": "4.6.7"

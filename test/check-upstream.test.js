@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fetchFeed, parseUpdateFeedYaml } from '../scripts/installer/check-upstream.mjs';
+import { compatibleDesktopVersions, fetchFeed, parseUpdateFeedYaml, requiredDshVersion } from '../scripts/installer/check-upstream.mjs';
+
+test('suite and recycle backend must pin the same exact DSH release', () => {
+  const pkg = dsh => ({ engines: { dsh } });
+  const version = '0.3.0-rc.2';
+  assert.equal(requiredDshVersion(pkg(version), pkg(version)), version);
+  for (const invalid of [undefined, '', '^0.3.0-rc.2', '*', '0.3.x']) {
+    assert.throws(() => requiredDshVersion(pkg(invalid), pkg(invalid)), /same exact/);
+  }
+  assert.throws(() => requiredDshVersion(pkg(version), pkg('0.2.2-rc.5')), /same exact/);
+  assert.throws(() => requiredDshVersion(pkg(version), {}), /same exact/);
+});
+
+test('desktop release requires both feeds to match, including the prerelease suffix', () => {
+  const pinned = '0.3.0-rc.2';
+  assert.equal(compatibleDesktopVersions(pinned, pinned, pinned), true);
+  for (const other of ['0.3.0-rc.1', '0.3.0-rc.3', '0.3.0', undefined]) {
+    assert.equal(compatibleDesktopVersions(pinned, other, pinned), false);
+    assert.equal(compatibleDesktopVersions(pinned, pinned, other), false);
+    assert.equal(compatibleDesktopVersions(pinned, other, other), false);
+  }
+});
 
 const winUrl = 'https://download.deepseek.com/dsh-desk/bin/win-x64/stable/deepseek-harness-0.3.0-rc.1-win-x64.exe';
 const winSha = 'uHDwdrAlSFAOWN6ZL7r7wxlxheD09/08gfqX7Z2buo376X1mw9QrJvO29unMXWhmPHyQMAQ8CWmSRbxbox4E2g==';

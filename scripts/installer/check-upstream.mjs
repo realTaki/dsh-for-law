@@ -178,12 +178,31 @@ export async function fetchFeed(target, { origin = ORIGIN, channel = CHANNEL, fe
   };
 }
 
+// rm2trash hooks an internal DSH file operation. Never infer support for a
+// nearby release or let an unreviewed feed version select the runtime.
+export function requiredDshVersion(suite, rm2trash) {
+  const version = suite.engines?.dsh;
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/.test(version) || version !== rm2trash.engines?.dsh) {
+    throw new Error('Legal Suite and the pinned rm2trash must declare the same exact engines.dsh version');
+  }
+  return version;
+}
+
+export function compatibleDesktopVersions(required, mac, win) {
+  return mac === required && win === required;
+}
+
 function readLocalSuiteInfo(repoRoot = REPO_ROOT) {
   const pkg = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8'));
+  // The archive verifier checks this checkout against the superproject gitlink.
+  const rm2trash = JSON.parse(execFileSync('git', ['--no-replace-objects', 'show', 'HEAD:./package.json'], {
+    cwd: resolve(repoRoot, 'vendor/dsh-rm2trash'), encoding: 'utf8',
+  }));
   const commitSha = (process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' })).trim();
   return {
     name: pkg.name,
     version: pkg.version,
+    requiredDsh: requiredDshVersion(pkg, rm2trash),
     commitSha,
     shortSha: commitSha.slice(0, 7),
   };
@@ -198,19 +217,28 @@ function writeGithubOutput(outputs) {
 
 async function main() {
   const suite = readLocalSuiteInfo();
+  // Local platform builds must also pass the gate, before packing or downloading.
+  if (process.argv[2] === '--assert-runtime') {
+    if (process.argv[3] !== suite.requiredDsh) {
+      throw new Error(`Expected DSH ${suite.requiredDsh}, got ${process.argv[3] || 'no version'}`);
+    }
+    return;
+  }
   const [macArm64, winX64] = await Promise.all([
     fetchFeed('mac-arm64'),
     fetchFeed('win-x64'),
   ]);
 
-  // Prefer mac-arm64 version as canonical DSH version; note if targets differ.
-  const dshVersion = macArm64.version === winX64.version
-    ? macArm64.version
-    : `${macArm64.version}-win-${winX64.version}`;
+  if (!compatibleDesktopVersions(suite.requiredDsh, macArm64.version, winX64.version)) {
+    console.error(`[check-upstream] Skipping build: suite requires DSH ${suite.requiredDsh}; macOS ${macArm64.version}, Windows ${winX64.version}.`);
+    writeGithubOutput({ compatible: false });
+    return;
+  }
+  const dshVersion = suite.requiredDsh;
 
   const releaseTag = buildReleaseTag({
     lawVersion: suite.version,
-    dshVersion: macArm64.version,
+    dshVersion,
     shortSha: suite.shortSha,
   });
 
@@ -226,6 +254,7 @@ async function main() {
   };
 
   writeGithubOutput({
+    compatible: true,
     law_version: suite.version,
     law_commit_sha: suite.commitSha,
     law_short_sha: suite.shortSha,

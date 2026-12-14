@@ -28,11 +28,17 @@
 
 共享逻辑放 `core`；不要让其他插件反向依赖具体业务插件。检索与期限计算等有副作用的能力必须明确区分“计算/检索”和“写入/提醒”。
 
+## DSH 原生能力
+
+- 依赖 Web / Desktop 内置的 `ui-cua` 配置，不重复插入 Computer Use 行或驱动，不改动用户选择。法律工作台不开放桌面控制。
+- 语音输入显式指定 `defaultProvider: sensevoice-local`，不注册云端提供方。远程会话的「本地」指 DSH Host。
+- 法律预设使用 `@deepseek-ai/dsh-tool-document`，由 `office` 技能激活 `document_render`、`document_convert` 和 `document_recalculate`。同步维护预设挂载和执行白名单。
+
 ## 文件移除：受限命令与 Host 回收后端
 
-- `ctx.tools.guard()` 在分派前执行法律预设的白名单。预设内 `bash` 只解析单条字面 `rm`，不执行 shell。它和 `law_trash_file` 都须匹配本预设注册的工具实例；即使同名的通用工具出现，也不放行。PTY、委派、`apply_patch` 和未审核的 MCP 仍拒绝。新增工具须审查其文件副作用。
+- `ctx.tools.guard()` 核对本次调度实际选中的 `exec.definition`，不按 Agent 和名称重新查找。预设内 `bash` 只解析单条字面 `rm`，不执行 shell。它和 `law_trash_file` 都须匹配本预设注册的工具实例；即使同名的通用工具出现，也不放行。PTY、委派、`apply_patch` 和未审核的 MCP 仍拒绝。新增工具须审查其文件副作用。
 - `law_trash_file` 和普通 `rm` 走 `ctx.fs.deleteFile`，校验原始工作区、文件身份及版本。只有用户明确要求永久删除指定普通文件时，法律提示才允许受限 `bash` 使用 `rm --permanent -- 路径 [路径…]`，不另弹确认，也不允许其他选项、删除目录或清空回收站。上游适配器解析参数并校验目标；工具 guard 的实例检查不变。
-- 套件直接使用固定 Git 子模块 `vendor/dsh-rm2trash` 的受限命令和 Host 后端。该后端在 DSH `0.2.2-rc.5` 的原生文件移除提交点接入回收，覆盖 `deleteFile` 和 `moveFile` 的源文件清理，保留原生版本检查和锁。原生移动先发布目标，再回收源文件，不是原子操作。原生服务按 DSH 解析到的真实路径检查；命令入口还拒绝穿过链接。
+- 套件直接使用固定 Git 子模块 `vendor/dsh-rm2trash` 的受限命令和 Host 后端。该后端在 DSH `0.3.0-rc.2` 的共享文件操作内部接口接入回收，覆盖 `deleteFile` 和 `moveFile` 的源文件清理，保留原生版本检查和锁。原生移动先发布目标，再回收源文件，不是原子操作。原生服务按 DSH 解析到的真实路径检查；命令入口还拒绝穿过链接。
 - macOS 固定调用 Foundation 系统废纸篓；Windows 桥接默认关闭，仅 `DSH_RM2TRASH_WINDOWS_TEST=1` 可供隔离开发验证。仅收到系统回执且原路径不存在才算回收成功。回收失败时不改为永久删除，未确认结果不自动重试。
 - 这不是进程沙箱或备份。并发改名仍有竞争窗口；其他预设的通用终端、手动终端、可信 Host 插件的原始 Node API、覆盖及内部临时文件清理不在保护范围内。
 
