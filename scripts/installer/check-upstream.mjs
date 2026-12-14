@@ -166,7 +166,7 @@ export async function fetchFeed(target, { origin = ORIGIN, channel = CHANNEL, fe
     }
     console.error(`[check-upstream] ${feedUrl} lists no ${meta.ext} file; using ${sibling} (no checksum in the feed for it)`);
     url = sibling;
-    // The feed's checksum belongs to the other file.
+    // The feed checksum covers the listed artifact, not the sibling DMG.
     sha512 = '';
   }
   return {
