@@ -14,19 +14,21 @@
     "./icon": "./plugins/branding/icon.svg",
     "./package.json": "./package.json",
     "./plugins/*": "./plugins/*/index.js",
-    "./plugins/rm2trash/fs-backend": "./plugins/rm2trash/fs-backend.js",
+    "./plugins/rm2trash": "./vendor/dsh-rm2trash/src/index.js",
+    "./plugins/rm2trash/fs-backend": "./vendor/dsh-rm2trash/src/fs-backend.js",
     "./plugins/auto-update/locale/*.json": "./plugins/auto-update/locale/*.json",
     "./plugins/auto-update/icon": "./plugins/auto-update/icon.svg",
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
-    "cordis.patch.yml",
-    "plugins",
-    "skills",
-    "corpus",
-    "locale",
-    "docs",
-    "README.md"
+    "./cordis.patch.yml",
+    "./plugins",
+    "./vendor/dsh-rm2trash/src",
+    "./skills",
+    "./corpus",
+    "./locale",
+    "./docs",
+    "./README.md"
   ],
   "dsh": {
     "bundle": {

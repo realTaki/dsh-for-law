@@ -28,7 +28,7 @@ fi
 # shellcheck disable=SC1090
 source "${META_FILE}"
 # Expected variables from bundle-meta.env:
-#   SUITE_TGZ_NAME, SUITE_REPO, SUITE_COMMIT_SHA
+#   SUITE_TGZ_NAME
 
 TGZ_SRC="${SUPPORT_DIR}/${SUITE_TGZ_NAME}"
 if [ ! -f "${TGZ_SRC}" ]; then
@@ -55,13 +55,6 @@ fi
 
 echo "[dsh-legal-suite] Installing legal suite into desktop profile for user ${TARGET_USER} (${TARGET_HOME})"
 
-# Keep a user-owned copy of the tarball so pnpm/dsh can always resolve it if offline fallback is used.
-USER_BUNDLES_DIR="${TARGET_HOME}/.dsh/bundles"
-USER_TGZ="${USER_BUNDLES_DIR}/${SUITE_TGZ_NAME}"
-sudo -u "${TARGET_USER}" -H mkdir -p "${USER_BUNDLES_DIR}"
-cp -f "${TGZ_SRC}" "${USER_TGZ}"
-chown "${TARGET_USER}:staff" "${USER_TGZ}"
-
 run_as_user() {
   sudo -u "${TARGET_USER}" -H env \
     HOME="${TARGET_HOME}" \
@@ -69,25 +62,14 @@ run_as_user() {
     "$@"
 }
 
-INSTALLED=0
-
-# Prefer pinned GitHub commit SHA when git & GitHub are reachable so law-auto-update activates automatically.
-if [ -n "${SUITE_REPO:-}" ] && [ -n "${SUITE_COMMIT_SHA:-}" ] && command -v git >/dev/null 2>&1; then
-  GIT_SPEC="git+https://github.com/${SUITE_REPO}.git#${SUITE_COMMIT_SHA}"
-  echo "[dsh-legal-suite] Trying pinned GitHub spec: ${GIT_SPEC}"
-  if run_as_user "${DSH_CLI}" plugin --profile desktop add "${GIT_SPEC}"; then
-    INSTALLED=1
-    echo "[dsh-legal-suite] Installed via pinned GitHub SHA (auto-update enabled)."
-  else
-    echo "[dsh-legal-suite] WARN: GitHub SHA install failed; falling back to bundled tarball."
-  fi
-fi
-
-if [ "${INSTALLED}" -eq 0 ]; then
-  echo "[dsh-legal-suite] Installing from bundled tarball: ${USER_TGZ}"
-  run_as_user "${DSH_CLI}" plugin --profile desktop add "${USER_TGZ}"
-  echo "[dsh-legal-suite] Installed via bundled tarball."
-fi
+# Keep the verified payload at a stable user-owned path for future installs.
+# Run both writes as the user, not as root, in the user's home directory.
+USER_BUNDLES_DIR="${TARGET_HOME}/.dsh/bundles"
+USER_TGZ="${USER_BUNDLES_DIR}/${SUITE_TGZ_NAME}"
+run_as_user mkdir -p "${USER_BUNDLES_DIR}"
+run_as_user cp -f "${TGZ_SRC}" "${USER_TGZ}"
+echo "[dsh-legal-suite] Installing from bundled tarball: ${USER_TGZ}"
+run_as_user "${DSH_CLI}" plugin --profile desktop add "${USER_TGZ}"
 
 echo "[dsh-legal-suite] postinstall finished successfully."
 exit 0

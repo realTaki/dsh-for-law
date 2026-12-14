@@ -23,7 +23,7 @@ function eligibleSource(bundle) {
   // Preserve SSH when the existing private installation relies on it, and preserve the
   // repository path's case: DSH compares it exactly when checking the Git origin.
   const transport = /ssh:\/\/|^git@/i.test(match[1]) ? 'ssh://git@' : 'https://';
-  return { url: `git+${transport}github.com/${match[2]}.git`, commit: match[3].toLowerCase() };
+  return { url: `git+${transport}github.com/${match[2]}.git`, commit: match[3].toLowerCase(), usesHostedArchive: transport === 'https://' };
 }
 
 function isNewer(version, installed) {
@@ -116,6 +116,11 @@ export async function checkForUpdate(manager, { fetch = globalThis.fetch, signal
   if (manifest?.name !== PACKAGE_NAME || manifest.version !== version || manifest.dsh?.bundle?.patch !== './cordis.patch.yml') {
     throw new Error('Pinned release manifest does not match the legal suite and release version');
   }
+  // The bundled pnpm fetches public GitHub HTTPS specs as source archives, which omit gitlink contents.
+  if (source.usesHostedArchive && ['./plugins/rm2trash', './plugins/rm2trash/fs-backend'].some(key =>
+    typeof manifest.exports?.[key] === 'string' && manifest.exports[key].startsWith('./vendor/dsh-rm2trash/'))) {
+    throw new Error('GitHub HTTPS archives omit the required rm2trash submodule. Install the verified legal-suite .tgz or desktop installer from GitHub Releases instead.');
+  }
 
   // A manual change while checking should take precedence. From here on, DSH owns the
   // installation and rollback; disposing this plugin must not cancel its own replacement.
@@ -131,7 +136,7 @@ export async function checkForUpdate(manager, { fetch = globalThis.fetch, signal
 
 function logResult(result) {
   if (result.status === 'unsupported-installation') {
-    console.warn('[law-auto-update] Skipped: install the enabled suite from an official GitHub commit SHA.');
+    console.warn('[law-auto-update] Skipped: local directory and .tgz installs do not auto-update. Install a newer verified .tgz or desktop installer manually.');
   } else if (result.status === 'no-stable-release') {
     console.info('[law-auto-update] No eligible stable GitHub Release.');
   } else if (result.status === 'up-to-date') {

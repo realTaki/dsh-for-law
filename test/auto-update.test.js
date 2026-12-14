@@ -66,6 +66,17 @@ for (const [label, source, target, annotated, token] of [
   });
 }
 
+test('does not hand a submodule-only release to the GitHub HTTPS archive fetcher', async () => {
+  const manifest = { ...bundleManifest, exports: { './plugins/rm2trash/fs-backend': './vendor/dsh-rm2trash/src/fs-backend.js' } };
+  for (const source of [oldSource, `git+https://github.com/${repo}.git#${sha}`]) {
+    const s = setup({ bundle: { ...oldBundle, source }, manifest });
+    await assert.rejects(s.check(), /archives omit the required rm2trash submodule.*verified legal-suite \.tgz/);
+    assert.deepEqual(s.updates, []);
+  }
+  const ssh = setup({ bundle: { ...oldBundle, source: `git+ssh://git@github.com/${repo}.git#${sha}` }, manifest });
+  assert.equal((await ssh.check()).status, 'update-finished');
+});
+
 test('skips ineligible sources without contacting GitHub', async () => {
   for (const override of [
     { name: 'other' }, { installed: false }, { enabled: false }, { availability: 'installation' },

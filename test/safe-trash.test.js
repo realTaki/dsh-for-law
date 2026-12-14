@@ -6,7 +6,14 @@ import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { apply, inject, guardFor } from '../plugins/safe-trash/index.js';
-import { trashTool, wrappedBashTool } from '../plugins/rm2trash/index.js';
+import { trashTool, wrappedBashTool } from '@dsh-for-law/legal-suite/plugins/rm2trash';
+
+test('suite exports the pinned adapter and backend directly from the submodule', () => {
+  for (const [subpath, basename] of [['rm2trash', 'index.js'], ['rm2trash/fs-backend', 'fs-backend.js']]) {
+    assert.equal(import.meta.resolve(`@dsh-for-law/legal-suite/plugins/${subpath}`),
+      new URL(`../vendor/dsh-rm2trash/src/${basename}`, import.meta.url).href);
+  }
+});
 
 test('guard accepts only the exact registered removal adapters and reviewed tools', () => {
   const global = new Map([['bash', {}], ['mcp__playwright__browser_click', {}], ['read', {}]]);

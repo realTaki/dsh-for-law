@@ -46,6 +46,14 @@ test('registers five ordered literal prompt sections and owns their disposal', (
   const behavior = sections.get('dsh-for-law:behavior').text;
   assert.match(behavior, /对话沟通，右侧看成果/);
   assert.match(behavior, /用户明确要求贴全文或不生成文件时照办/);
+  const removal = tools.split('\n').find(line => line.startsWith('- **移除文件**'));
+  assert.match(removal, /`law_trash_file`[^。]*默认移入系统回收站/);
+  assert.match(removal, /只有用户明确要求永久删除这些指定文件时，才用 `rm --permanent -- '[^']+'`，不得加其他选项/);
+  assert.match(removal, /普通的「删除」并非永久删除授权/);
+  assert.match(removal, /工作区内的普通文件[^。]*不另弹确认/);
+  assert.match(removal, /不删目录、不清空回收站/);
+  assert.match(behavior, /只有用户明确要求永久删除这些指定文件时/);
+  assert.match(workspace, /按「工具说明」处理，默认进系统回收站/);
   assert.match(tools, /用 `present` 交付[^]*本轮结束后显示/);
   assert.match(tools, /中途要先请用户查看再作答时，给获准的真实文件链接/);
   assert.match(behavior, /用当前会话可用且获准的工具自行完成/);

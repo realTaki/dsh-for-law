@@ -1,4 +1,4 @@
-import { trashTool, wrappedBashTool } from '../rm2trash/index.js';
+import { trashTool, wrappedBashTool } from '@dsh-for-law/legal-suite/plugins/rm2trash';
 import { browserOperations } from '../browser/operations.js';
 
 export const name = 'law-safe-trash';
@@ -13,7 +13,7 @@ const approvedScopedTools = new Set([
   'contract_review_publish', 'policy_review_read', 'policy_review_report',
   ...browserOperations.map(operation => `mcp__playwright__${operation}`),
 ]);
-const denial = '法律工作台未授权此工具。请使用 law_trash_file 或仅执行一条字面 rm 命令移到系统回收站；不允许其他 shell 命令、脚本、补丁删除或未经审核的工具。';
+const denial = '法律工作台未授权此工具。请按工具说明使用 law_trash_file 或受限 bash 的单条字面 rm；不允许其他 shell 命令、脚本、补丁删除或未经审核的工具。';
 
 export function guardFor(tools, registered = new Map()) {
   return exec => {

@@ -4,12 +4,6 @@
 #ifndef DshVersion
   #define DshVersion "0.2.2"
 #endif
-#ifndef SuiteRepo
-  #define SuiteRepo "realTaki/dsh-for-law"
-#endif
-#ifndef SuiteCommitSha
-  #define SuiteCommitSha ""
-#endif
 #ifndef UpstreamExePath
   #error "UpstreamExePath must be passed via /DUpstreamExePath=..."
 #endif
@@ -111,31 +105,19 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  DshCli, TgzPath, GitSpec: String;
-  Installed: Boolean;
+  DshCli, TgzPath: String;
 begin
   if CurStep <> ssPostInstall then Exit;
 
+  TgzPath := ExpandConstant('{%USERPROFILE}\.dsh\bundles\{#SuiteTgzName}');
   DshCli := FindDshCli();
   if DshCli = '' then
   begin
-    MsgBox('未找到 DeepSeek Harness CLI，请先手动打开一次 DeepSeek Harness 后再通过「插件 → 添加插件」安装法律套件。', mbError, MB_OK);
+    MsgBox('未找到 DeepSeek Harness CLI，请先打开 DeepSeek Harness，再在「插件 → 添加插件」中选择：' + #13#10 + TgzPath, mbError, MB_OK);
     Exit;
   end;
 
-  TgzPath := ExpandConstant('{%USERPROFILE}\.dsh\bundles\{#SuiteTgzName}');
-  Installed := False;
-
-  if ('{#SuiteRepo}' <> '') and ('{#SuiteCommitSha}' <> '') then
-  begin
-    GitSpec := 'git+https://github.com/{#SuiteRepo}.git#{#SuiteCommitSha}';
-    Installed := RunDshPluginAdd(DshCli, GitSpec);
-  end;
-
-  if not Installed then
-  begin
-    if not RunDshPluginAdd(DshCli, TgzPath) then
-      MsgBox('法律套件预装失败，请打开 DeepSeek Harness 后在「插件 → 添加插件」中选择：' + #13#10 + TgzPath, mbError, MB_OK);
-  end;
+  if not RunDshPluginAdd(DshCli, TgzPath) then
+    MsgBox('法律套件预装失败，请打开 DeepSeek Harness 后在「插件 → 添加插件」中选择：' + #13#10 + TgzPath, mbError, MB_OK);
 end;
 

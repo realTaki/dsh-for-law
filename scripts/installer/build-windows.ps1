@@ -3,8 +3,6 @@ param(
   [string]$DshWinVersion = $env:DSH_WIN_VERSION,
   [string]$DshWinSha512 = $env:DSH_WIN_SHA512,
   [string]$LawVersion = $env:LAW_VERSION,
-  [string]$LawCommitSha = $env:LAW_COMMIT_SHA,
-  [string]$SuiteRepo = $(if ($env:SUITE_REPO) { $env:SUITE_REPO } else { "realTaki/dsh-for-law" }),
   [string]$OutDir = ""
 )
 
@@ -13,7 +11,6 @@ $ErrorActionPreference = "Stop"
 if (-not $DshWinUrl) { throw "DSH_WIN_URL is required" }
 if (-not $DshWinVersion) { throw "DSH_WIN_VERSION is required" }
 if (-not $LawVersion) { throw "LAW_VERSION is required" }
-if (-not $LawCommitSha) { throw "LAW_COMMIT_SHA is required" }
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
@@ -37,7 +34,7 @@ try {
   }
   $TgzPath = Join-Path $PackDir $TgzName
   if (-not (Test-Path -LiteralPath $TgzPath -PathType Leaf)) { throw "Expected tarball not found at $TgzPath" }
-  & node (Join-Path $RepoRoot "scripts\sync-rm2trash.mjs") --verify-archive $TgzPath
+  & node (Join-Path $RepoRoot "scripts\verify-rm2trash.mjs") --verify-archive $TgzPath
   if ($LASTEXITCODE -ne 0) { throw "rm2trash tarball verification failed with exit code $LASTEXITCODE" }
 
   $UpstreamExe = Join-Path $WorkDir "deepseek-harness-upstream.exe"
@@ -81,8 +78,6 @@ try {
   & $Iscc `
     "/DLawVersion=$LawVersion" `
     "/DDshVersion=$DshWinVersion" `
-    "/DSuiteRepo=$SuiteRepo" `
-    "/DSuiteCommitSha=$LawCommitSha" `
     "/DUpstreamExePath=$UpstreamExe" `
     "/DSuiteTgzPath=$TgzPath" `
     "/DSuiteTgzName=$TgzName" `

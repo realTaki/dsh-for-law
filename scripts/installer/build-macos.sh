@@ -9,11 +9,9 @@ set -euo pipefail
 #   DSH_MAC_URL       - Official DeepSeek Harness DMG URL
 #   DSH_MAC_VERSION   - Official DeepSeek Harness version string
 #   LAW_VERSION       - @dsh-for-law/legal-suite version from package.json
-#   LAW_COMMIT_SHA    - 40-char git commit SHA of dsh-for-law
 #
 # Optional env vars:
 #   DSH_MAC_SHA512                  - Expected base64 SHA-512 from stable-mac.yml
-#   SUITE_REPO                      - Defaults to realTaki/dsh-for-law
 #   OUT_DIR                         - Output directory (defaults to ./dist-installer)
 #   APPLE_INSTALLER_CERT_BASE64     - Base64-encoded Developer ID Installer .p12
 #   APPLE_INSTALLER_CERT_PASSWORD   - Password for Installer .p12
@@ -31,9 +29,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 : "${DSH_MAC_URL:?DSH_MAC_URL is required}"
 : "${DSH_MAC_VERSION:?DSH_MAC_VERSION is required}"
 : "${LAW_VERSION:?LAW_VERSION is required}"
-: "${LAW_COMMIT_SHA:?LAW_COMMIT_SHA is required}"
 
-SUITE_REPO="${SUITE_REPO:-realTaki/dsh-for-law}"
 OUT_DIR="${OUT_DIR:-${REPO_ROOT}/dist-installer}"
 ARCH_LABEL="${ARCH_LABEL:-mac-arm64}"
 
@@ -58,7 +54,10 @@ echo "[build-macos] Packing @dsh-for-law/legal-suite tarball..."
 PACK_DIR="${WORK_DIR}/pack"
 mkdir -p "${PACK_DIR}"
 TGZ_NAME="$(cd "${REPO_ROOT}" && npm pack --pack-destination "${PACK_DIR}" | tail -n 1 | tr -d '\r')"
-node "${REPO_ROOT}/scripts/sync-rm2trash.mjs" --verify-archive "${PACK_DIR}/${TGZ_NAME}"
+node "${REPO_ROOT}/scripts/verify-rm2trash.mjs" --verify-archive "${PACK_DIR}/${TGZ_NAME}"
+# Publish the exact verified payload installed by the desktop wrapper.
+cp "${PACK_DIR}/${TGZ_NAME}" "${OUT_DIR}/${TGZ_NAME}"
+(cd "${OUT_DIR}" && shasum -a 256 "${TGZ_NAME}" > "${TGZ_NAME}.sha256")
 
 echo "[build-macos] Downloading official DeepSeek Harness DMG..."
 UPSTREAM_DMG="${WORK_DIR}/deepseek-harness-upstream.dmg"
@@ -101,10 +100,6 @@ cp "${PACK_DIR}/${TGZ_NAME}" "${PAYLOAD_ROOT}/Library/Application Support/DSH Le
 
 cat > "${PAYLOAD_ROOT}/Library/Application Support/DSH Legal Suite/bundle-meta.env" <<EOF
 SUITE_TGZ_NAME="${TGZ_NAME}"
-SUITE_REPO="${SUITE_REPO}"
-SUITE_COMMIT_SHA="${LAW_COMMIT_SHA}"
-SUITE_VERSION="${LAW_VERSION}"
-DSH_VERSION="${DSH_MAC_VERSION}"
 EOF
 
 SCRIPTS_STAGE="${WORK_DIR}/scripts"
