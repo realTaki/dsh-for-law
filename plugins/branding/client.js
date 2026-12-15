@@ -1000,42 +1000,107 @@ window.__ModuleLoader__.load({
         h(ReactFragment, null, h('style', null, optimizeCss), h(OptimizeButton, { ...props, key: props.sessionId }))));
     }
 
+    // Keep transfer policy independent of the renderer. The Host chooses the
+    // range size; fileActions still needs one Blob, so bound the assembled data.
+    async function readDocument(files, sessionId, path, type, signal) {
+      const limit = 256 * 1024 * 1024;
+      const parts = [];
+      let offset = 0;
+      let version;
+      function check(result) {
+        signal.throwIfAborted();
+        if (!result.ok) throw new Error('unavailable');
+        const file = result.value;
+        if (file.absolutePath !== path || !file.version || (version !== undefined && file.version !== version)) {
+          throw new Error('changed');
+        }
+        if (file.bytes > limit) throw new Error('tooLarge');
+        version = file.version;
+        return file;
+      }
+      for (;;) {
+        signal.throwIfAborted();
+        const page = check(await files.readBytes(sessionId, path, { range: { offset } }, signal));
+        if (page.offset !== offset || !(page.data instanceof Uint8Array) || (!page.eof && !page.data.length)) {
+          throw new Error('incomplete');
+        }
+        offset += page.data.byteLength;
+        if (offset > limit) throw new Error('tooLarge');
+        parts.push(new Blob([page.data]));
+        if (page.eof) {
+          // Each page's metadata precedes its read. Check again after the last byte.
+          const end = check(await files.stat(sessionId, path, signal));
+          if ([page.bytes, end.bytes].some(size => size !== undefined && size !== offset)) throw new Error('changed');
+          return new Blob(parts, { type });
+        }
+      }
+    }
+
+    function saveFeedback(status) {
+      if (status === 'cancelled') return 'idle';
+      return status === 'saved' || status === 'requested' ? status : 'failed';
+    }
+
+    function isLegalSession(state, sessionId) {
+      return state.byId[sessionId]?.projectionValues?.agentPreset === 'legal-workbench';
+    }
+
+    // Subscribe before the reply finishes. Never infer delivery from a session
+    // timestamp, a mounted historical tail, or the initial event snapshot.
+    function watchDeliveries(source, pending, sessionId) {
+      const stop = source.subscribe(() => {
+        const { change } = source.getSnapshot();
+        if (change.kind === 'replace') pending.delete(sessionId);
+        if (change.kind !== 'append') return;
+        for (const { event } of change.entries) {
+          if (event.type === 'turn/start') pending.delete(sessionId);
+          if (event.type !== 'turn/end') continue;
+          pending.delete(sessionId);
+          if (event.data.reason.kind === 'completed') pending.set(sessionId, { seq: event.seq, received: performance.now() });
+        }
+      });
+      return () => { stop(); pending.delete(sessionId); };
+    }
+
+    function takeDocuments(pending, sessionId, turn) {
+      const delivery = pending.get(sessionId);
+      if (!delivery || delivery.seq !== turn.end?.seq) return [];
+      pending.delete(sessionId);
+      // A virtualized tail mounted much later is not a fresh delivery.
+      if (performance.now() - delivery.received > 10000) return [];
+      const files = turn.data.get('deliverables')?.presented ?? [];
+      // Don't auto-run active content (HTML/SVG). Keep the native cards for
+      // everything else. Ask for the main document last to leave it in front.
+      return [...new Set(files.map(file => file.path).filter(path => typeof path === 'string'
+        && /\.(?:docx?|xlsx?|pptx?|pdf|txt|csv)$/i.test(path)))].reverse();
+    }
+
     function mountDocumentPreview(ctx) {
-      const turnTailSlot = 'conversation.chat.turnTail';
+      const headerSlot = 'conversation.session.header.actions';
       const actionsSlot = 'sidebar.right.tab.document.actions';
       const id = '@dsh-for-law/legal-suite/document-preview';
-      const freshMs = 20000;
-      const storageKey = 'law-auto-preview-opened';
-      const opened = new Set();
-      try { for (const key of JSON.parse(sessionStorage.getItem(storageKey) || '[]')) opened.add(key); } catch { /* fresh page */ }
-      const remember = (key) => {
-        opened.add(key);
-        try { sessionStorage.setItem(storageKey, JSON.stringify([...opened].slice(-200))); } catch { /* storage full or off */ }
-      };
-      // Several tails mount together when a session opens: open only the newest.
       const pending = new Map();
 
-      function AutoPreview({ sessionId, turn, seq, openFile, useSessions }) {
-        const presented = turn?.data?.get?.('deliverables')?.presented ?? [];
-        const first = presented[0]?.path;
-        const updatedAt = typeof useSessions === 'function'
-          ? useSessions(state => state?.byId?.[sessionId]?.updatedAt) : undefined;
+      function WatchSession({ sessionId, useSessions, useSession }) {
+        const legal = useSessions(state => isLegalSession(state, sessionId));
+        const open = useSession(state => state?.openState === 'open');
+        useLayoutEffect(() => {
+          if (!legal || !open) return;
+          const source = ctx.sessions.binding(sessionId)?.eventSource;
+          if (source) return watchDeliveries(source, pending, sessionId);
+        }, [sessionId, legal, open]);
+        return null;
+      }
+
+      function AutoPreview({ sessionId, turn, openFile, useSessions, useChat, useAccess }) {
+        const legal = useSessions(state => isLegalSession(state, sessionId));
+        const latest = useChat(chat => chat.timeline.turnOrder.at(-1) === turn.turn);
+        const allowed = useAccess('workspaceFiles/stat');
         useEffect(() => {
-          if (!sessionId || !first || typeof openFile !== 'function' || typeof seq !== 'number') return;
-          const key = `${sessionId}:${seq}`;
-          if (opened.has(key)) return;
-          if (typeof updatedAt !== 'number' || Date.now() - updatedAt > freshMs) return;
-          const current = pending.get(sessionId);
-          if (current && current.seq >= seq) return;
-          if (current) clearTimeout(current.timer);
-          const timer = setTimeout(() => {
-            pending.delete(sessionId);
-            if (opened.has(key)) return;
-            remember(key);
-            openFile(first);
-          }, 300);
-          pending.set(sessionId, { seq, timer });
-        }, [sessionId, seq, first, updatedAt, openFile]);
+          if (!legal || !latest) return;
+          const paths = takeDocuments(pending, sessionId, turn);
+          if (allowed && !document.hidden) paths.forEach(path => openFile(path));
+        }, [sessionId, turn, openFile, legal, latest, allowed]);
         return null;
       }
 
@@ -1047,62 +1112,87 @@ window.__ModuleLoader__.load({
         pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         pdf: 'application/pdf', md: 'text/markdown', txt: 'text/plain', html: 'text/html', csv: 'text/csv',
       };
+      const ns = 'law-document-download';
+      const copy = {
+        zh: { download: '下载', saveAs: '另存为', busy: '正在准备…', saved: '已保存', requested: '已请求下载',
+          failed: '下载失败', changed: '文件已更改', tooLarge: '文件过大', retry: '请重试', limit: '超过 256 MiB，请从原位置复制', action: '{action}：{name}' },
+        en: { download: 'Download', saveAs: 'Save as', busy: 'Preparing…', saved: 'Saved', requested: 'Download requested',
+          failed: 'Download failed', changed: 'File changed', tooLarge: 'File too large', retry: 'Try again', limit: 'Over 256 MiB. Copy from source.', action: '{action}: {name}' },
+      };
+      for (const [lang, labels] of Object.entries(copy)) ctx.effect(() => ctx.locale.register(ns, lang, labels));
+      const t = ctx.locale.bind(ns);
+      const subscribe = notify => ctx.locale.subscribe(notify);
+      const snapshot = () => ctx.locale.getSnapshot();
       const downloadCss = `
         .law-doc-download { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px;
-          margin-left: 4px; border: 1px solid rgba(47, 111, 222, .45); border-radius: 6px; background: #2f6fde;
-          color: #fff; font-size: 13px; line-height: 1; cursor: pointer; white-space: nowrap; }
-        .law-doc-download:hover:not(:disabled) { background: #255fc4; }
+          margin-inline-start: 4px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 6px;
+          background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); max-width: 14em; min-width: 32px;
+          font: inherit; font-size: var(--dsh-content-font-size-secondary, 13px); cursor: pointer; white-space: nowrap; }
+        .law-doc-download:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); }
+        .law-doc-download span { overflow: hidden; text-overflow: ellipsis; }
+        .law-doc-download:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
         .law-doc-download:disabled { opacity: .6; cursor: default; }
-        .law-doc-download[data-state="failed"] { background: #c4321c; border-color: #c4321c; }
-        .law-doc-download svg { width: 14px; height: 14px; }`;
+        .law-doc-download[data-error] { color: var(--dsw-alias-state-error-primary); }
+        .law-doc-download svg { width: 14px; height: 14px; flex: none; }`;
       const DownloadIcon = () => h('svg', { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6,
         strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
         h('path', { d: 'M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10' }));
 
       function DownloadAction({ absolutePath, sessionId }) {
+        useSyncExternalStore(subscribe, snapshot);
         const [state, setState] = useState('idle');
-        const reset = useRef(undefined);
-        useEffect(() => () => clearTimeout(reset.current), []);
-        if (typeof absolutePath !== 'string' || !absolutePath || !ctx.fileActions) return null;
+        const active = useRef(null);
+        useEffect(() => () => active.current?.abort(), []);
+        useEffect(() => {
+          if (state === 'idle' || state === 'busy') return;
+          const timer = setTimeout(() => setState('idle'), 3500);
+          return () => clearTimeout(timer);
+        }, [state]);
         const name = absolutePath.split(/[\\/]/).pop() || absolutePath;
         const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
-        const mediaType = mediaTypes[ext] ?? '';
-        const settle = (next) => {
-          setState(next);
-          clearTimeout(reset.current);
-          reset.current = setTimeout(() => setState('idle'), 2500);
-        };
+        const mediaType = Object.hasOwn(mediaTypes, ext) ? mediaTypes[ext] : '';
+        const mode = ctx.fileActions.canSaveAs ? 'saveAs' : 'download';
         const run = async () => {
+          if (active.current) return;
+          const controller = new AbortController();
+          active.current = controller;
           setState('busy');
-          const files = ctx.remote?.workspaceFiles;
-          const source = {
-            url: new URL(`api/file?path=${encodeURIComponent(absolutePath)}`, document.baseURI).href,
-            name,
-            ...(mediaType ? { mediaType } : {}),
-            ...(sessionId && files ? { read: async (signal) => {
-              const result = await files.readBytes(sessionId, absolutePath, {}, signal);
-              if (!result.ok) throw new Error('Original file unavailable');
-              return new Blob([new Uint8Array(result.value.data)], { type: mediaType });
-            } } : {}),
-          };
           try {
-            const result = await ctx.fileActions.save(source, ctx.fileActions.canSaveAs ? 'saveAs' : 'download');
-            if (result.status === 'cancelled') setState('idle');
-            else settle('done');
+            const result = await ctx.fileActions.save({
+              // Mandatory URL is unused with read(). Never fall back to a raw path URL.
+              url: 'about:blank', name, mediaType,
+              read: signal => readDocument(ctx.remote.workspaceFiles, sessionId, absolutePath, mediaType,
+                AbortSignal.any([signal, controller.signal])),
+            }, mode);
+            if (!controller.signal.aborted) setState(saveFeedback(result.status));
           } catch (error) {
-            console.warn('[legal-suite] download failed', error);
-            settle('failed');
+            if (!controller.signal.aborted) setState(['changed', 'tooLarge'].includes(error?.message) ? error.message : 'failed');
+          } finally {
+            active.current = null;
           }
         };
-        const label = state === 'busy' ? '正在下载…' : state === 'done' ? '已下载' : state === 'failed' ? '下载失败' : '下载';
+        const label = t(state === 'idle' ? mode : state);
+        const title = t('action', { action: t(mode), name });
+        const failed = ['changed', 'tooLarge', 'failed'].includes(state);
+        const hint = failed ? `${label} · ${t(state === 'tooLarge' ? 'limit' : 'retry')}` : title;
         return h(ReactFragment, null, h('style', null, downloadCss),
           h('button', { type: 'button', className: 'law-doc-download', 'data-law-download': '', 'data-state': state,
-            disabled: state === 'busy', title: `下载 ${name}`, 'aria-label': `下载 ${name}`, onClick: () => { void run(); } },
-          h(DownloadIcon), label));
+            'data-error': failed ? '' : undefined, disabled: state === 'busy', title: hint,
+            'aria-label': failed ? `${title} · ${hint}` : title, onClick: () => { void run(); } },
+          h(DownloadIcon), h('span', { 'aria-live': 'polite' }, label)));
       }
 
+      function DownloadSlot({ sessionId, absolutePath, useSessions, useAccess }) {
+        const legal = useSessions(state => isLegalSession(state, sessionId));
+        const canRead = useAccess('workspaceFiles/readBytes');
+        const canStat = useAccess('workspaceFiles/stat');
+        if (!legal || !canRead || !canStat || !absolutePath) return null;
+        return h(DownloadAction, { key: `${sessionId}:${absolutePath}`, sessionId, absolutePath });
+      }
+
+      ctx.slots.inject(headerSlot, () => ctx.slots.register({ name: headerSlot, id }, WatchSession));
       ctx.slots.inject(turnTailSlot, () => ctx.slots.register({ name: turnTailSlot, id }, AutoPreview));
-      ctx.slots.inject(actionsSlot, () => ctx.slots.register({ name: actionsSlot, id }, DownloadAction));
+      ctx.slots.inject(actionsSlot, () => ctx.slots.register({ name: actionsSlot, id }, DownloadSlot));
     }
 
     return {
@@ -1142,7 +1232,7 @@ window.__ModuleLoader__.load({
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], mountContractReview);
         ctx.inject(['sidebarRightTabs'], mountSources);
         mountPromptOptimize(ctx);
-        ctx.inject(['fileActions', 'remote', 'remote.workspaceFiles'], mountDocumentPreview);
+        ctx.inject(['sessions', 'fileActions', 'remote', 'remote.workspaceFiles'], mountDocumentPreview);
         ctx.slots.inject(markSlot, () => ctx.slots.inject(nameSlot, function* () {
           yield ctx.slots.register({ name: markSlot, priority }, BrandMark);
           yield ctx.slots.register({ name: nameSlot, priority }, BrandName);
