@@ -14,6 +14,7 @@ description: 单点办案事务：把已有转写稿或记录整理成纪要、�
 | 「批量审这几份合同并抽字段做表」「做个一行一文件的审查矩阵」 | [多文档表格化审阅](../tasks/intake-and-analysis/tabular-review.md) | 替代人工通读原件或自动批量改稿 |
 | 「做一份交易交割检查表」「看哪些交割先决条件在阻碍交割」 | [交易交割检查表与关键路径追踪](../tasks/intake-and-analysis/closing-checklist.md)（配 `closing_tracker.py` 与[状态模板](../tasks/intake-and-analysis/closing-checklist-refs/closing-status-report.md)） | 代替出具“已可交割”正式认证或起草交割文件 |
 | 「把股权尽调底稿全量入账并做八栏证据矩阵」「排查尽调矛盾断点」 | [尽调底稿全量入账与八栏证据矩阵](../tasks/intake-and-analysis/diligence-evidence-matrix.md)（配[矩阵模板](../tasks/intake-and-analysis/diligence-evidence-matrix-refs/diligence-matrix-template.md)） | 单份合同摘要（走 `law-contract`）或未经复核的对外尽调报告 |
+| 「搭建融资或并购尽调资料室」「做资料室缺口审计与就绪度评分」 | [尽调资料室搭建与缺口审计](../tasks/intake-and-analysis/due-diligence-dataroom.md)（配 `dataroom_auditor.py` 与[缺口审计报告模板](../tasks/intake-and-analysis/due-diligence-dataroom-refs/dd-readiness-gap-report.md)） | 替代注册会计师审计报告或就单个红旗条款出具正式法律意见 |
 | 「起草一份中国法律服务方案和报价底稿」「复算律师费与付款节点」 | [中国律师法律服务方案与报价底稿](../tasks/writing-and-output/legal-service-proposal.md)（配 `fee_budget_calc.py` 与[双层模板](../tasks/writing-and-output/legal-service-proposal-refs/proposal-template.md)） | 商业采购价款审查、未核查直接推荐风险代理或擅自对外报价 |
 | 「把这份法务意见翻译给老板／采购／客户看」「写两百字大白话结论」 | [业务与客户版摘要](../tasks/writing-and-output/stakeholder-summary.md) | 完整法律备忘录或对外无脱敏披露 |
 | 「这篇法律文稿太像 AI 写的，帮我去去 AI 味」 | [中文文稿去 AI 味润色](../tasks/writing-and-output/de-ai-polish.md) | 重写文章结构、修改法条或编造事实 |

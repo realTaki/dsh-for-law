@@ -5,8 +5,8 @@ Checks:
 1. SKILL.md files match the exact bundledSkills list in plugins/skills/index.js.
 2. Registered SKILL.md frontmatter matches the strict name + description format.
 3. Every relative Markdown link in skills/ resolves to an existing file within skills/.
-4. No leftover external dead paths (~/.claude/plugins/, {baseDir}) remain in active skill docs.
-5. Every .py script under skills/ compiles cleanly.
+4. No leftover external dead paths (~/.claude/plugins/, {baseDir}, /ns:cmd) or local user paths (/Users/...).
+5. Every .py script under skills/ compiles cleanly on current Python (3.9+ baseline).
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ DEAD_PATH_PATTERNS = [
     (re.compile(r"~/.claude/plugins/"), "leftover Claude Code config path (~/.claude/plugins/)"),
     (re.compile(r"\{baseDir\}"), "leftover ClawHub placeholder ({baseDir})"),
     (re.compile(r"(?<![A-Za-z0-9_.:/])/[a-z][a-z0-9-]+:[a-z][a-z0-9-]+"), "leftover external slash command (/ns:cmd)"),
+    (re.compile(r"/Users/[A-Za-z0-9._-]+/"), "hardcoded local macOS user path (/Users/...)"),
 ]
 
 
@@ -108,9 +109,14 @@ def main() -> int:
         except py_compile.PyCompileError as exc:
             errors.append(f"Python syntax error in {py_path.relative_to(REPO_ROOT)}: {exc}")
 
+    # Count paired .md + Word (.docx/.doc) templates across skills/
+    docx_count = sum(1 for _ in SKILLS_ROOT.rglob("*.docx"))
+    doc_count = sum(1 for _ in SKILLS_ROOT.rglob("*.doc"))
+
     print(
         f"Checked {len(registered)} registered entries, {links_checked} relative links, "
-        f"{py_checked} Python scripts."
+        f"{py_checked} Python scripts, {docx_count + doc_count} Word templates "
+        f"({docx_count} .docx + {doc_count} .doc)."
     )
     if warnings:
         print(f"Warnings ({len(warnings)}):")

@@ -17,6 +17,8 @@ description: 企业制度与合规审查：逐条审核企业规章、员工手�
 | 「审一下这款食品标签/营养成分表/添加剂」「食品饮料广告合规审核」「查一下 SC 许可或进出口标签」 | [食品安全与标签广告合规分支](branches/food-safety.md) | [食品安全审核报告模板](templates/food-safety-review-report.md) / [Word](templates/food-safety-review-report.docx) · [标签文案初筛脚本](scripts/food_label_prescan.py) · [交付门禁脚本](scripts/compliance_gate.py) |
 | 「审计这家基金会的信息公开和透明度」「查一下公益支出比例、管理费和募捐成本合规吗」 | [基金会透明审计分支](branches/foundation-transparency-audit.md) | [审计报告模板](templates/foundation-audit-report.md) / [Word](templates/foundation-audit-report.docx) / [HTML](templates/foundation-audit-report.html) · [财务核算脚本](scripts/foundation_audit/financial_calculator.py) · [HTML 报告生成脚本](scripts/foundation_audit/generate_report.py) |
 | 「发这条公告/推文/群发邮件前先过一遍法律护栏」「检查有没有诽谤、隐私泄露或违规收益承诺」 | [企业外发法律护栏分支](branches/outbound-legal-guardrails.md) | [外发预检报告模板](templates/outbound-guardrail-review.md) / [Word](templates/outbound-guardrail-review.docx) · [外发护栏预检脚本](scripts/outbound_guardrails/check_enterprise_guardrails.py) |
+| 「做个中国税务筹划或交易税务尽调」「算一下个税/企所税/土增税/印花税」「写税务行政复议申请书」 | [中国财税合规与税务争议分支](branches/china-tax-compliance.md) | [税率详表](references/china-tax/tax-rates.md) · [合规尽调清单](references/china-tax/compliance-checklist.md) · [筹划/意见书/复议双格式模板](templates/tax-planning-report.md) · [确定性税额核算脚本](scripts/china_tax_calc.py) |
+| 「卖 USDT 银行卡被公安冻结怎么办」「稳定币跨境收款/RWA/OTC 刑事与合规风险」「整理冻卡申诉材料」 | [Web3 与数字资产合规分支](branches/web3-digital-assets.md) | [意图与踩坑红线](references/web3-digital-assets/intent-and-pitfalls.md) · [冻卡申诉包模板](templates/frozen-card-response-pack.md) / [Word](templates/frozen-card-response-pack.docx) · [材料与流水校验脚本](scripts/web3_evidence_check.py) |
 
 ## 边界与交付约定
 

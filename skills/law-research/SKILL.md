@@ -18,6 +18,7 @@ description: 查法条、案例和类案、实务资料、行政处罚、企业�
 | [行政处罚](workflows/administrative-penalty.md) | 查处罚决定书、同类处罚、处罚事实和金额 |
 | [企业调查](workflows/company-research.md) | 先唯一确认企业，再查登记、涉诉执行或经营风险 |
 | [跨法域检索](workflows/cross-jurisdiction-research.md) | 查外国、港澳台地区法律、国际条约，或跨法域比较、准据法和涉外案例 |
+| [专利挖掘与五维价值评估](branches/patent-discovery-valuation.md) | 代码仓库/发明构思专利挖掘、现有技术与开源实现验证、专利五维量化估值与保护期核算（配 `patent_valuation_calc.py` 与双格式模板） |
 
 **数据边界：默认不启用商业数据库。** 元典、企查查法律数据、北大法宝、威科先行、聚法见[数据源与按需接入手册](references/data-sources.md)；只使用当前会话可见且用户已授权的只读工具，不因目录收录就宣称可用。没有可用案例 MCP 时，回退到用户提供的材料或获准访问的公开网页，明确未查商业库。`law_lookup` 只查其实际覆盖的大陆法规，不查裁判文书，不默认覆盖其他法域。Alpha CLI 未接入。
 
