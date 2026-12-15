@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
 import { apply, checkForUpdate } from '../plugins/auto-update/index.js';
@@ -162,6 +164,45 @@ test('does not install if the suite changes or the plugin is disabled during dis
   assert.deepEqual(s.updates, []);
 });
 
+test('installed Cordis activates the updater and preserves the cooldown across reloads', {
+  skip: !process.env.DSH_INSTALL_DIR,
+}, async t => {
+  const require = createRequire(join(process.env.DSH_INSTALL_DIR, 'package.json'));
+  const { Context } = require('@deepseek-ai/cordis');
+  const ctx = new Context();
+  const list = t.mock.fn(async () => [{ ...oldBundle, source: 'file:legal-suite.tgz' }]);
+  ctx.provide('pluginManager');
+  ctx.set('pluginManager', { listBundles: list });
+  const warn = t.mock.method(console, 'warn', () => {});
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+  const plugin = await import('../plugins/auto-update/index.js');
+  const first = ctx.plugin(plugin);
+  try {
+    await first.await();
+    t.mock.timers.tick(firstCheck);
+    await setImmediate();
+    assert.equal(list.mock.callCount(), 1);
+    assert.match(warn.mock.calls[0].arguments[0], /\.tgz installs do not auto-update/);
+  } finally {
+    await first.dispose();
+  }
+  const second = ctx.plugin(plugin);
+  try {
+    await second.await();
+    t.mock.timers.tick(firstCheck);
+    await setImmediate();
+    assert.equal(list.mock.callCount(), 1);
+    t.mock.timers.tick(interval - firstCheck);
+    await setImmediate();
+    assert.equal(list.mock.callCount(), 2);
+  } finally {
+    await second.dispose();
+  }
+  t.mock.timers.tick(interval);
+  await setImmediate();
+  assert.equal(list.mock.callCount(), 2);
+});
+
 test('disposal during self-update does not cancel replacement or allow a duplicate after HMR', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
   const s = setup();
@@ -174,7 +215,7 @@ test('disposal during self-update does not cancel replacement or allow a duplica
   let unmount;
   const root = {};
   // Cordis uses a different plugin context/proxy for each mount.
-  const context = () => ({ root, pluginManager: new Proxy(s.manager, {}), effect: activate => { unmount = activate(); } });
+  const context = () => ({ [Symbol.for('cordis.root')]: root, pluginManager: new Proxy(s.manager, {}), effect: activate => { unmount = activate(); } });
   const pending = Promise.withResolvers();
   const update = t.mock.method(s.manager, 'updateBundle', () => {
     unmount(); // DSH removed the installed bundle during replacement.

@@ -160,7 +160,7 @@ export function apply(ctx) {
   const manager = ctx.pluginManager;
   // Cordis returns a fresh service proxy on access. Key by the shared Host root so
   // a new fiber still sees the in-flight update or cooldown of the disposed one.
-  const host = ctx.root;
+  const host = ctx[Symbol.for('cordis.root')];
   const state = CHECKS.get(host) ?? { running: false, nextAt: 0, restartRequired: false };
   CHECKS.set(host, state);
   ctx.effect(() => {
