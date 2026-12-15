@@ -1000,6 +1000,111 @@ window.__ModuleLoader__.load({
         h(ReactFragment, null, h('style', null, optimizeCss), h(OptimizeButton, { ...props, key: props.sessionId }))));
     }
 
+    function mountDocumentPreview(ctx) {
+      const turnTailSlot = 'conversation.chat.turnTail';
+      const actionsSlot = 'sidebar.right.tab.document.actions';
+      const id = '@dsh-for-law/legal-suite/document-preview';
+      const freshMs = 20000;
+      const storageKey = 'law-auto-preview-opened';
+      const opened = new Set();
+      try { for (const key of JSON.parse(sessionStorage.getItem(storageKey) || '[]')) opened.add(key); } catch { /* fresh page */ }
+      const remember = (key) => {
+        opened.add(key);
+        try { sessionStorage.setItem(storageKey, JSON.stringify([...opened].slice(-200))); } catch { /* storage full or off */ }
+      };
+      // Several tails mount together when a session opens: open only the newest.
+      const pending = new Map();
+
+      function AutoPreview({ sessionId, turn, seq, openFile, useSessions }) {
+        const presented = turn?.data?.get?.('deliverables')?.presented ?? [];
+        const first = presented[0]?.path;
+        const updatedAt = typeof useSessions === 'function'
+          ? useSessions(state => state?.byId?.[sessionId]?.updatedAt) : undefined;
+        useEffect(() => {
+          if (!sessionId || !first || typeof openFile !== 'function' || typeof seq !== 'number') return;
+          const key = `${sessionId}:${seq}`;
+          if (opened.has(key)) return;
+          if (typeof updatedAt !== 'number' || Date.now() - updatedAt > freshMs) return;
+          const current = pending.get(sessionId);
+          if (current && current.seq >= seq) return;
+          if (current) clearTimeout(current.timer);
+          const timer = setTimeout(() => {
+            pending.delete(sessionId);
+            if (opened.has(key)) return;
+            remember(key);
+            openFile(first);
+          }, 300);
+          pending.set(sessionId, { seq, timer });
+        }, [sessionId, seq, first, updatedAt, openFile]);
+        return null;
+      }
+
+      const mediaTypes = {
+        docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        doc: 'application/msword',
+        xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        xls: 'application/vnd.ms-excel',
+        pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        pdf: 'application/pdf', md: 'text/markdown', txt: 'text/plain', html: 'text/html', csv: 'text/csv',
+      };
+      const downloadCss = `
+        .law-doc-download { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px;
+          margin-left: 4px; border: 1px solid rgba(47, 111, 222, .45); border-radius: 6px; background: #2f6fde;
+          color: #fff; font-size: 13px; line-height: 1; cursor: pointer; white-space: nowrap; }
+        .law-doc-download:hover:not(:disabled) { background: #255fc4; }
+        .law-doc-download:disabled { opacity: .6; cursor: default; }
+        .law-doc-download[data-state="failed"] { background: #c4321c; border-color: #c4321c; }
+        .law-doc-download svg { width: 14px; height: 14px; }`;
+      const DownloadIcon = () => h('svg', { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6,
+        strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10' }));
+
+      function DownloadAction({ absolutePath, sessionId }) {
+        const [state, setState] = useState('idle');
+        const reset = useRef(undefined);
+        useEffect(() => () => clearTimeout(reset.current), []);
+        if (typeof absolutePath !== 'string' || !absolutePath || !ctx.fileActions) return null;
+        const name = absolutePath.split(/[\\/]/).pop() || absolutePath;
+        const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+        const mediaType = mediaTypes[ext] ?? '';
+        const settle = (next) => {
+          setState(next);
+          clearTimeout(reset.current);
+          reset.current = setTimeout(() => setState('idle'), 2500);
+        };
+        const run = async () => {
+          setState('busy');
+          const files = ctx.remote?.workspaceFiles;
+          const source = {
+            url: new URL(`api/file?path=${encodeURIComponent(absolutePath)}`, document.baseURI).href,
+            name,
+            ...(mediaType ? { mediaType } : {}),
+            ...(sessionId && files ? { read: async (signal) => {
+              const result = await files.readBytes(sessionId, absolutePath, {}, signal);
+              if (!result.ok) throw new Error('Original file unavailable');
+              return new Blob([new Uint8Array(result.value.data)], { type: mediaType });
+            } } : {}),
+          };
+          try {
+            const result = await ctx.fileActions.save(source, ctx.fileActions.canSaveAs ? 'saveAs' : 'download');
+            if (result.status === 'cancelled') setState('idle');
+            else settle('done');
+          } catch (error) {
+            console.warn('[legal-suite] download failed', error);
+            settle('failed');
+          }
+        };
+        const label = state === 'busy' ? '正在下载…' : state === 'done' ? '已下载' : state === 'failed' ? '下载失败' : '下载';
+        return h(ReactFragment, null, h('style', null, downloadCss),
+          h('button', { type: 'button', className: 'law-doc-download', 'data-law-download': '', 'data-state': state,
+            disabled: state === 'busy', title: `下载 ${name}`, 'aria-label': `下载 ${name}`, onClick: () => { void run(); } },
+          h(DownloadIcon), label));
+      }
+
+      ctx.slots.inject(turnTailSlot, () => ctx.slots.register({ name: turnTailSlot, id }, AutoPreview));
+      ctx.slots.inject(actionsSlot, () => ctx.slots.register({ name: actionsSlot, id }, DownloadAction));
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -1037,6 +1142,7 @@ window.__ModuleLoader__.load({
         ctx.inject(['sidebarRight', 'sidebarRightTabs'], mountContractReview);
         ctx.inject(['sidebarRightTabs'], mountSources);
         mountPromptOptimize(ctx);
+        ctx.inject(['fileActions', 'remote', 'remote.workspaceFiles'], mountDocumentPreview);
         ctx.slots.inject(markSlot, () => ctx.slots.inject(nameSlot, function* () {
           yield ctx.slots.register({ name: markSlot, priority }, BrandMark);
           yield ctx.slots.register({ name: nameSlot, priority }, BrandName);
