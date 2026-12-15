@@ -18,3 +18,4 @@
 ## 已挂载专项指南（按需读取）
 
 - [涉外技术与商事合同谈判指引](../references/us-common-law/tech-contract-negotiation.md)：SaaS／云服务／B2B 技术合同的三档条款立场矩阵（责任上限、IP、赔偿、SLA、付款、保证）、异议应对与条件式让步路线图。
+- [跨法域单向保密协议逐条审查指南（One-Way NDA）](../references/us-common-law/cross-border-nda-review.md)：单向 NDA 范围门禁、7 大红旗快速分诊、接收方/披露方双视角逐条修改诉求、默认审批责任人及 M&A/VC 变体提醒。

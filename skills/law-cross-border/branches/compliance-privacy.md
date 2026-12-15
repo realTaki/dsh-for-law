@@ -22,3 +22,5 @@
 - [泛欧 GDPR 隐私声明起草与合规核查指南（Art. 13 & 14）](../references/eu-gdpr/privacy-notice.md)：5 类隐私声明（网站／App、招聘、员工、B2B、B2C）、泛欧／英国本地要点与 AI Act 透明度核查。
 - [欧盟与英国 Cookie 政策起草与合规核查指南](../references/eu-gdpr/cookie-policy.md)：GDPR + ePrivacy + CNIL 指南下的 Cookie 四类分级、横幅同意红线与起草核查表。
 - [全球制裁与出口管制筛查指南](../references/us-common-law/sanctions-screening.md)：实体名称变体确认、十大官方源直连核验、误中审查门禁与法律影响分析框架。
+- [GDPR 数据保护影响评估实务指南（DPIA / Art. 35 & 36）](../references/eu-gdpr/dpia-assessment.md)：Art. 35(3) 三类绝对强制触发、WP 248 九大高风险标准、跨法域黑名单叠加、AI 双阶段评估与 Art. 36 事前磋商判定（配套脚本 [dpia_threshold_checker.py](../scripts/dpia_threshold_checker.py)）。
+- [域外成文法精读与合规义务拆解指南](../references/statute-interpretation.md)：制定法/条例位阶、十大逻辑算子词、普通法解释准则及披露/运营/技术/UI 四类义务拆分。

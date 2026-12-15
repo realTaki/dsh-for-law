@@ -14,4 +14,7 @@
 - 策略方案、程序时间表、证据与承认执行评估矩阵落本地文件并复核后用 `present` 交付；对话区只报关键管辖／时限风险与优先行动。
 - 涉及外国程序法或当地法院实务规则时，明确标明须由当地执业律师复核，不编造外国法院时限或判例。
 
-> 后续从 `references/` 迁入的国际仲裁、涉外取证（如 Deposition）与跨境争议技能将挂载至 `../references/` 并在本分支建立按需索引。
+## 已挂载专项指南与工具（按需读取）
+
+- [普通法证言取证质询准备指南（Relativity Deposition）](../references/us-common-law/deposition-question-builder.md)：基于 Relativity 导出 PDF 提取右下角 Bates 编号（双号取小规则）、按证明理论映射相关性、按 Doc ID 升序起草单点质询与逐字弹劾原句。
+- [Relativity Bates 提取与提纲完整性校验脚本](../scripts/bates_index_validator.py)：支持 PDF 批量提取 Bates 编号（`extract`）及零依赖 Markdown 质询提纲升序/三要素完整性校验（`validate-outline`）。
