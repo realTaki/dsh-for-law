@@ -277,3 +277,23 @@
 ## 待确认项
 - 如输入不足，请在这里明确列出缺失信息。
 ```
+
+## 三、电子卷宗 PDF 四分类预检与 OCR 外传安全门禁
+
+> 吸收自 MIT 开源插件 `ByronLeeeee/dsh-legal-dashboard` 的法律材料预检与安全边界实践。
+
+接案收到整包 PDF 卷宗时，在盲目逐页阅读或外发 OCR 前，**必须先运行本地预检脚本**：
+
+```bash
+python3 skills/tasks/intake-and-analysis/scripts/pdf_triage_scan.py --dir "<案件材料目录>"
+```
+
+1. **四分类自动分流**：
+   - `text_pdf`（可提取文本页 ≥ 80%）：直接本地文本提取与检索，无需 OCR；
+   - `scanned_pdf`（纯扫描件）：列入 `ocr_candidates`，需先向用户展示清单与页数后再启动 OCR；
+   - `hybrid_pdf`（文本与扫描页混排）：提示仅对缺失文本层的扫描页执行局部 OCR；
+   - `needs_review`（加密/损坏/无文本流）：提示人工核查密码或重扫原件。
+2. **OCR 外传与原件保护红线**：
+   - 调用任何外部视觉模型 OCR 前，**必须先获用户明确批准**（涉及当事人隐私与案卷保密）；
+   - OCR 校对结果另存为独立 Markdown 文件（可按源文件 `sha256` 缓存复用），**绝不静默覆盖原始卷宗文件**。
+

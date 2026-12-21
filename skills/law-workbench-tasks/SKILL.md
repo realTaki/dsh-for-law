@@ -20,6 +20,7 @@ description: 单点办案事务：把已有转写稿或记录整理成纪要、�
 | 「这篇法律文稿太像 AI 写的，帮我去去 AI 味」 | [中文文稿去 AI 味润色](../tasks/writing-and-output/de-ai-polish.md) | 重写文章结构、修改法条或编造事实 |
 | 「把这份法律报告做成单文件 HTML／可交互网页版」 | [单文件 HTML 法律报告](../tasks/writing-and-output/html-report.md) | 未点名 HTML 时的默认交付格式，或通用营销网站 |
 | 「画案件时间轴」「做诉讼可视化／法律关系图／证据矩阵／争点对照」 | [诉讼可视化（五视图单文件 HTML）](../tasks/writing-and-output/litigation-viz.md) | 替代正式法律意见或捏造无证据事实 |
+| 「把微信聊天记录长截图或网页长图切成中国诉讼证据分页 PDF」「批量把长截图排成 A4 证据 PDF」 | [电子证据长截图切分与分页 PDF](../tasks/writing-and-output/long-image-evidence-pdf.md)（配 `slice_and_pdf.py` 双引擎批处理与[证据目录模板](../tasks/writing-and-output/long-image-evidence-pdf/templates/electronic-evidence-index.md)） | 篡改原图、替代手机/公证原始载体 |
 | 「把这份法律文稿转成规范 Word」「按 Word 模板填出正式文书」 | [法律版式 Word 导出与模板填充](../tasks/writing-and-output/legal-docx.md) | 合同审查修订批注（走 `law-contract`）或手改 Word XML |
 | 「帮我导入／安装这个外部技能」「把这个技能包适配进法律工作台」 | [外部技能导入与适配](../tasks/skill-management/import-skill.md) | 直接解压塞进根目录、擅自压缩细节或未确认删除原包 |
 | 「帮我估离婚诉讼费／保全费」「算房产净值」 | [金额测算](../tasks/calculation-and-deadlines/amounts.md) | 法院核定金额、其他案由费用或期限计算 |
