@@ -97,13 +97,29 @@ def check_report(text: str, mode: str) -> tuple[list[str], list[str]]:
         if "特权" not in visible and "删除内部" not in visible and "移除" not in visible:
             errors.append("重大合同清单缺少“对外交付前必须剥离内部注释与同意事项叠加层”的特权／保密边界警示")
 
+    elif mode == "vendor-ai":
+        required = [
+            ("服务概况与四维风险总览", r"^##\s+一、\s*服务概况"),
+            ("训练数据风险与修订建议", r"^##\s+二、\s*训练数据风险"),
+            ("责任分配风险与修订建议", r"^##\s+三、\s*责任分配风险"),
+            ("模型变更通知风险与修订建议", r"^##\s+四、\s*模型变更通知风险"),
+            ("合规义务向下传导核查", r"^##\s+五、\s*合规义务向下传导"),
+            ("红线标记与升级路由", r"^##\s+七、\s*红线标记"),
+        ]
+        for label, rx in required:
+            if not re.search(rx, visible, re.M):
+                errors.append(f"AI 供应商审查备忘录缺少必要章节：{label}")
+
+        if "算法备案" not in visible:
+            warnings.append("建议核查供应商是否完成算法备案与安全评估（不替代官方渠道真实性核验）")
+
     return errors, warnings
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate a law-contract operational Markdown deliverable.")
     parser.add_argument("path", help="Path to the drafted Markdown deliverable")
-    parser.add_argument("--mode", required=True, choices=["renewal", "escalation", "schedule"], help="Deliverable type")
+    parser.add_argument("--mode", required=True, choices=["renewal", "escalation", "schedule", "vendor-ai"], help="Deliverable type")
     args = parser.parse_args()
 
     p = Path(args.path)

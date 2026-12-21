@@ -16,6 +16,7 @@ description: 初步法律咨询与深度咨询报告：拆解争点、核验依�
   - 涉中国大陆婚姻、离婚、夫妻财产／债务、抚养：读[婚姻家事分支](branches/family.md)；
   - 涉用人单位单方解除、协商解除、裁员或补偿金核算：读[劳动解除与裁员风险评估分支](branches/labor-termination.md)（配[报告模板](templates/labor-termination-report.md)、`scripts/labor_severance_calc.py` 与 `scripts/consultation_gate.py`）；
   - 收到对方催款函、违约通知、侵权警告或诉前律师函：读[收到催告函／律师函初筛分流分支](branches/demand-received.md)（配[分流备忘录模板](templates/demand-received-memo.md)与 `scripts/consultation_gate.py`）；
+  - 需发出、定期刷新、解除或盘点企业内部诉讼证据保全通知（衔接《民诉法》第 81 条）：读[证据保全通知与组合管理分支](branches/legal-hold.md)（配[保全通知与状态模板](templates/legal-hold-notice.md)与 `scripts/legal_hold_tracker.py`）；
   - 已收到起诉状／仲裁申请书需制定应诉方案与证据作战映射：读[诉讼应诉与证据映射分支](branches/litigation-response.md)（配[案由要件指南](references/litigation-elements.md)、[证据质证指引](references/evidence-guide.md)、[应诉方案模板](templates/litigation-response-plan.md)与 `scripts/consultation_gate.py`）；
   - 疑难复杂民商事案件需全盘七步建模、内参级证据矩阵与 Bad Facts 压力测试：读[复杂诉讼七步分析法分支](branches/litigation-seven-step.md)（配[战略矩阵模板](templates/litigation-strategy-matrix.md) / [Word](templates/litigation-strategy-matrix.docx) 与 `scripts/evidence_matrix_validator.py`，可直出 `litigation-viz` 可视化 JSON）；
   - 涉中国大陆刑事案件分析、证据三性与排非、无罪/罪轻/量刑辩护及缓刑评估：读[中国刑事辩护实务分支](branches/criminal-defense.md)（配[辩护词/意见书模板](templates/criminal-defense-opinion.md) / [Word](templates/criminal-defense-opinion.docx) 与 `scripts/criminal_sentencing_check.py`）；

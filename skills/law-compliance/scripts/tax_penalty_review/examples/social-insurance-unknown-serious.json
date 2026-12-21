@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "item_id": 30,
+  "assessment_date": "2026-11-20",
+  "facts": {
+    "conduct_date": {
+      "status": "confirmed",
+      "value": "2026-11-05",
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "人工核实示例值：2026-11-05"
+        }
+      ]
+    },
+    "conduct_end_date": {
+      "status": "confirmed",
+      "value": "2026-11-05",
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "人工核实示例值：2026-11-05"
+        }
+      ]
+    },
+    "decision_date": {
+      "status": "confirmed",
+      "value": "2026-11-20",
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "人工核实示例值：2026-11-20"
+        }
+      ]
+    },
+    "offense_established": {
+      "status": "confirmed",
+      "value": true,
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "人工核实示例值：True"
+        }
+      ]
+    },
+    "payment_order_issued": {
+      "status": "confirmed",
+      "value": true,
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "人工核实示例值：True"
+        }
+      ]
+    },
+    "payment_deadline_expired": {
+      "status": "confirmed",
+      "value": true,
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "人工核实示例值：True"
+        }
+      ]
+    },
+    "unpaid_after_deadline": {
+      "status": "confirmed",
+      "value": true,
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "人工核实示例值：True"
+        }
+      ]
+    },
+    "unpaid_amount": {
+      "status": "confirmed",
+      "value": "800000.00",
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "同口径欠缴80万元"
+        }
+      ]
+    },
+    "total_due": {
+      "status": "confirmed",
+      "value": "2000000.00",
+      "confirmed_by": "human",
+      "evidence": [
+        {
+          "source": "虚构教学材料（仅演示，非真实案件）",
+          "locator": "示例事实表相应行",
+          "quote": "同口径应缴200万元"
+        }
+      ]
+    },
+    "other_serious": {
+      "status": "unknown"
+    }
+  },
+  "proposed_facts": {
+    "other_serious": false,
+    "注意": "这是模型草提，不参与计算；需人工确认"
+  }
+}

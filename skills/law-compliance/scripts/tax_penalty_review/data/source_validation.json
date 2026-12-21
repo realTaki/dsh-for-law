@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "checks": {
+    "raw_rows_and_types_exact": true,
+    "all_body_rows_exactly_once": true,
+    "tier_original_fields_exact": true,
+    "supplementary_original_fields_exact": true,
+    "all_references_exist_and_include_originals": true,
+    "notes_exact_roundtrip": true,
+    "item58_text_id_preserved": true,
+    "source_sha256_matches": true
+  },
+  "source_file": "sources/original-upload-2026-benchmark.xls",
+  "source_sha256": "5378b5b8b449415267342827f15d5c26c11e91e82396a6a9bfd6d9bcd227c5b9",
+  "official_content_comparison": {
+    "file": "sources/official-shanghai-2026-benchmark.xls",
+    "sha256": "cc7dea6cd82bbf2f83c536ee33af0d2251d8bad993f200925f0ab58e6c4ab343",
+    "bytes": 94720,
+    "identical_file_bytes": false,
+    "sheet_names_equal": true,
+    "dimensions_equal": true,
+    "all_raw_cell_values_equal": true,
+    "all_cell_types_equal": true,
+    "merged_ranges_equal": true,
+    "scope": "Cell values, types and merge ranges only; file bytes differ. Official retrieval URL is documented by the source manifest."
+  }
+}

@@ -19,6 +19,9 @@ description: 企业制度与合规审查：逐条审核企业规章、员工手�
 | 「发这条公告/推文/群发邮件前先过一遍法律护栏」「检查有没有诽谤、隐私泄露或违规收益承诺」 | [企业外发法律护栏分支](branches/outbound-legal-guardrails.md) | [外发预检报告模板](templates/outbound-guardrail-review.md) / [Word](templates/outbound-guardrail-review.docx) · [外发护栏预检脚本](scripts/outbound_guardrails/check_enterprise_guardrails.py) |
 | 「做个中国税务筹划或交易税务尽调」「算一下个税/企所税/土增税/印花税」「写税务行政复议申请书」 | [中国财税合规与税务争议分支](branches/china-tax-compliance.md) | [税率详表](references/china-tax/tax-rates.md) · [合规尽调清单](references/china-tax/compliance-checklist.md) · [筹划/意见书/复议双格式模板](templates/tax-planning-report.md) · [确定性税额核算脚本](scripts/china_tax_calc.py) |
 | 「卖 USDT 银行卡被公安冻结怎么办」「稳定币跨境收款/RWA/OTC 刑事与合规风险」「整理冻卡申诉材料」 | [Web3 与数字资产合规分支](branches/web3-digital-assets.md) | [意图与踩坑红线](references/web3-digital-assets/intent-and-pitfalls.md) · [冻卡申诉包模板](templates/frozen-card-response-pack.md) / [Word](templates/frozen-card-response-pack.docx) · [材料与流水校验脚本](scripts/web3_evidence_check.py) |
+| 「审一下税务行政处罚告知书/决定书」「查 2026 版全国税务裁量基准和首违不罚」「测算涉税罚款区间」 | [税务行政处罚裁量审查分支](branches/tax-penalty-review.md) | [审查与申辩模板](templates/tax-penalty-review-report.md) · [离线66事项裁量引擎](scripts/tax_penalty_review/scripts/review.py) |
+| 「用户发来查阅/复制/删除个人信息请求（DSAR）怎么回」「算个保法/GDPR 回复截止日和豁免」 | [个人信息主体权利请求（DSAR）响应分支](branches/dsar-response.md) | [双层响应工作包模板](templates/dsar-response-pack.md) · [DSAR 期限与升级脚本](scripts/dsar_deadline_calc.py) |
+| 「查一下项目依赖/SBOM 的开源许可证合规」「GPL/AGPL/LGPL/SSPL 会不会传染」「自有代码开源前检查」 | [开源软件许可证合规审查分支](branches/oss-license-review.md) | [开源审查备忘录模板](templates/oss-review-memo.md) · [许可证初筛脚本](scripts/oss_license_prescan.py) |
 
 ## 边界与交付约定
 

@@ -1,0 +1,1921 @@
+{
+  "title": "全国税务行政处罚裁量基准（2026年版）",
+  "source_sha256": "5378b5b8b449415267342827f15d5c26c11e91e82396a6a9bfd6d9bcd227c5b9",
+  "counts": {
+    "categories": 9,
+    "items": 66,
+    "tiers": 269,
+    "supplementary_rules": 4,
+    "notes": 8,
+    "source_rows_including_format_only": 279,
+    "last_nonempty_excel_row": 277,
+    "nonempty_source_rows": 277,
+    "source_columns": 7,
+    "merged_ranges": 266
+  },
+  "categories": [
+    {
+      "name": "一、违反税务登记管理类",
+      "item_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "name": "二、违反账簿凭证管理类",
+      "item_ids": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "name": "三、违反纳税申报管理类",
+      "item_ids": [
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "name": "四、违反税（费）款征收管理类",
+      "item_ids": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    {
+      "name": "五、违反税务检查管理类",
+      "item_ids": [
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "name": "六、违反发票及票证管理类",
+      "item_ids": [
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    {
+      "name": "七、违反税务纳税担保管理类",
+      "item_ids": [
+        60,
+        61,
+        62
+      ]
+    },
+    {
+      "name": "八、违反涉税专业服务管理类",
+      "item_ids": [
+        63,
+        64,
+        65
+      ]
+    },
+    {
+      "name": "九、违反涉税信息报送类",
+      "item_ids": [
+        66
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "category": "一、违反税务登记管理类",
+      "title": "纳税人未按照规定的期限申报办理税务登记或者注销登记\n",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/001.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 4,
+        "row_end": 7,
+        "excel_rows": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "range": "A4:G7",
+        "merge_ranges": [
+          "A4:A7",
+          "B4:B7",
+          "C4:C7",
+          "D4:D7"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "category": "一、违反税务登记管理类",
+      "title": "纳税人未按照规定的期限变更税务登记",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/002.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 8,
+        "row_end": 12,
+        "excel_rows": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "range": "A8:G12",
+        "merge_ranges": [
+          "A8:A12",
+          "B8:B12",
+          "C8:C12",
+          "D8:D12"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "category": "一、违反税务登记管理类",
+      "title": "纳税人不办理税务登记",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/003.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 13,
+        "row_end": 16,
+        "excel_rows": [
+          13,
+          14,
+          15,
+          16
+        ],
+        "range": "A13:G16",
+        "merge_ranges": [
+          "A13:A16",
+          "B13:B16",
+          "C13:C16",
+          "D13:D16"
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "category": "一、违反税务登记管理类",
+      "title": "纳税人未按照规定办理税务登记证件验证或者换证手续",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/004.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 17,
+        "row_end": 21,
+        "excel_rows": [
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "range": "A17:G21",
+        "merge_ranges": [
+          "A17:A21",
+          "B17:B21",
+          "C17:C21",
+          "D17:D21"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "category": "一、违反税务登记管理类",
+      "title": "纳税人未按照规定将其全部银行账号向税务机关报告",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/005.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 22,
+        "row_end": 26,
+        "excel_rows": [
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "range": "A22:G26",
+        "merge_ranges": [
+          "A22:A26",
+          "B22:B26",
+          "C22:C26",
+          "D22:D26"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "category": "一、违反税务登记管理类",
+      "title": "纳税人未按规定使用税务登记证件，或者转借、涂改、损毁、买卖、伪造税务登记证件",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/006.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 27,
+        "row_end": 30,
+        "excel_rows": [
+          27,
+          28,
+          29,
+          30
+        ],
+        "range": "A27:G30",
+        "merge_ranges": [
+          "A27:A30",
+          "B27:B30",
+          "C27:C30",
+          "D27:D30"
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "category": "一、违反税务登记管理类",
+      "title": "纳税人通过提供虚假的证明资料等手段，骗取税务登记证",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/007.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 31,
+        "row_end": 34,
+        "excel_rows": [
+          31,
+          32,
+          33,
+          34
+        ],
+        "range": "A31:G34",
+        "merge_ranges": [
+          "A31:A34",
+          "B31:B34",
+          "C31:C34",
+          "D31:D34"
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "category": "一、违反税务登记管理类",
+      "title": "扣缴义务人未按照规定办理扣缴税款登记",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/008.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 35,
+        "row_end": 38,
+        "excel_rows": [
+          35,
+          36,
+          37,
+          38
+        ],
+        "range": "A35:G38",
+        "merge_ranges": [
+          "A35:A38",
+          "B35:B38",
+          "C35:C38",
+          "D35:D38"
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "category": "一、违反税务登记管理类",
+      "title": "银行和其他金融机构未依照税收征管法的规定在从事生产、经营的纳税人的账户中登录税务登记证件号码，或者未按规定在税务登记证件中登录从事生产、经营的纳税人的账户账号",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/009.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 39,
+        "row_end": 42,
+        "excel_rows": [
+          39,
+          40,
+          41,
+          42
+        ],
+        "range": "A39:G42",
+        "merge_ranges": [
+          "A39:A42",
+          "B39:B42",
+          "C39:C42",
+          "D39:D42"
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "category": "一、违反税务登记管理类",
+      "title": "境内机构或个人向非居民发包工程作业或劳务项目未按规定向主管税务机关报告有关事项",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/010.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 43,
+        "row_end": 47,
+        "excel_rows": [
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "range": "A43:G47",
+        "merge_ranges": [
+          "A43:A47",
+          "B43:B47",
+          "C43:C47",
+          "D43:D47"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "category": "二、违反账簿凭证管理类",
+      "title": "纳税人未按照规定设置、保管账簿或者保管记账凭证和有关资料",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/011.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 48,
+        "row_end": 52,
+        "excel_rows": [
+          48,
+          49,
+          50,
+          51,
+          52
+        ],
+        "range": "A48:G52",
+        "merge_ranges": [
+          "A48:A52",
+          "B48:B52",
+          "C48:C52",
+          "D48:D52"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "category": "二、违反账簿凭证管理类",
+      "title": "纳税人未按照规定将财务、会计制度或者财务、会计处理办法和会计核算软件报送税务机关备查",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/012.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 53,
+        "row_end": 57,
+        "excel_rows": [
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "range": "A53:G57",
+        "merge_ranges": [
+          "A53:A57",
+          "B53:B57",
+          "C53:C57",
+          "D53:D57"
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "category": "二、违反账簿凭证管理类",
+      "title": "纳税人未按照规定安装、使用税控装置，或者损毁或者擅自改动税控装置",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/013.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 58,
+        "row_end": 62,
+        "excel_rows": [
+          58,
+          59,
+          60,
+          61,
+          62
+        ],
+        "range": "A58:G62",
+        "merge_ranges": [
+          "A58:A62",
+          "B58:B62",
+          "C58:C62",
+          "D58:D62"
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "category": "二、违反账簿凭证管理类",
+      "title": "扣缴义务人未按照规定设置、保管代扣代缴、代收代缴税款账簿或者保管代扣代缴、代收代缴税款记账凭证及有关资料",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/014.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 63,
+        "row_end": 67,
+        "excel_rows": [
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "range": "A63:G67",
+        "merge_ranges": [
+          "A63:A67",
+          "B63:B67",
+          "C63:C67",
+          "D63:D67"
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "category": "二、违反账簿凭证管理类",
+      "title": "非法印制、转借、倒卖、变造或者伪造完税凭证",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/015.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 68,
+        "row_end": 71,
+        "excel_rows": [
+          68,
+          69,
+          70,
+          71
+        ],
+        "range": "A68:G71",
+        "merge_ranges": [
+          "A68:A71",
+          "B68:B71",
+          "C68:C71",
+          "D68:D71"
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "category": "三、违反纳税申报管理类",
+      "title": "纳税人未按照规定的期限办理纳税申报和报送纳税资料",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/016.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 72,
+        "row_end": 76,
+        "excel_rows": [
+          72,
+          73,
+          74,
+          75,
+          76
+        ],
+        "range": "A72:G76",
+        "merge_ranges": [
+          "A72:A76",
+          "B72:B76",
+          "C72:C76",
+          "D72:D76"
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "category": "三、违反纳税申报管理类",
+      "title": "扣缴义务人未按照规定的期限向税务机关报送代扣代缴、代收代缴税款报告表和有关资料",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/017.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 77,
+        "row_end": 81,
+        "excel_rows": [
+          77,
+          78,
+          79,
+          80,
+          81
+        ],
+        "range": "A77:G81",
+        "merge_ranges": [
+          "A77:A81",
+          "B77:B81",
+          "C77:C81",
+          "D77:D81"
+        ]
+      }
+    },
+    {
+      "id": 18,
+      "category": "三、违反纳税申报管理类",
+      "title": "纳税人、扣缴义务人编造虚假计税依据",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/018.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 82,
+        "row_end": 85,
+        "excel_rows": [
+          82,
+          83,
+          84,
+          85
+        ],
+        "range": "A82:G85",
+        "merge_ranges": [
+          "A82:A85",
+          "B82:B85",
+          "C82:C85",
+          "D82:D85"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "纳税人伪造、变造、隐匿、擅自销毁账簿、记账凭证，或者在账簿上多列支出或者不列、少列收入，或者经税务机关通知申报而拒不申报或者进行虚假的纳税申报，不缴或者少缴应纳税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 1,
+      "reference": "references/items/019.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 86,
+        "row_end": 90,
+        "excel_rows": [
+          86,
+          87,
+          88,
+          89,
+          90
+        ],
+        "range": "A86:G90",
+        "merge_ranges": [
+          "A86:A90",
+          "B86:B90",
+          "C86:C90",
+          "D86:D90",
+          "E90:G90"
+        ]
+      }
+    },
+    {
+      "id": 20,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "扣缴义务人伪造、变造、隐匿、擅自销毁账簿、记账凭证，或者在账簿上多列支出或者不列、少列收入，或者经税务机关通知申报而拒不申报或者进行虚假的纳税申报，不缴或者少缴已扣、已收税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 1,
+      "reference": "references/items/020.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 91,
+        "row_end": 95,
+        "excel_rows": [
+          91,
+          92,
+          93,
+          94,
+          95
+        ],
+        "range": "A91:G95",
+        "merge_ranges": [
+          "A91:A95",
+          "B91:B95",
+          "C91:C95",
+          "D91:D95",
+          "E95:G95"
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "纳税人不进行纳税申报，不缴或者少缴应纳税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 1,
+      "reference": "references/items/021.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 96,
+        "row_end": 100,
+        "excel_rows": [
+          96,
+          97,
+          98,
+          99,
+          100
+        ],
+        "range": "A96:G100",
+        "merge_ranges": [
+          "A96:A100",
+          "B96:B100",
+          "C96:C100",
+          "D96:D100",
+          "E100:G100"
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "纳税人欠缴应纳税款，采取转移或者隐匿财产的手段，妨碍税务机关追缴欠缴的税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/022.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 101,
+        "row_end": 104,
+        "excel_rows": [
+          101,
+          102,
+          103,
+          104
+        ],
+        "range": "A101:G104",
+        "merge_ranges": [
+          "A101:A104",
+          "B101:B104",
+          "C101:C104",
+          "D101:D104"
+        ]
+      }
+    },
+    {
+      "id": 23,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "以假报出口或者其他欺骗手段，骗取国家出口退税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 1,
+      "reference": "references/items/023.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 105,
+        "row_end": 109,
+        "excel_rows": [
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "range": "A105:G109",
+        "merge_ranges": [
+          "A105:A109",
+          "B105:B109",
+          "C105:C109",
+          "D105:D109",
+          "E109:G109"
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "以暴力、威胁方法拒不缴纳税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/024.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 110,
+        "row_end": 113,
+        "excel_rows": [
+          110,
+          111,
+          112,
+          113
+        ],
+        "range": "A110:G113",
+        "merge_ranges": [
+          "A110:A113",
+          "B110:B113",
+          "C110:C113",
+          "D110:D113"
+        ]
+      }
+    },
+    {
+      "id": 25,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "纳税人、扣缴义务人在规定期限内不缴或者少缴应纳或者应解缴的税款，经税务机关责令限期缴纳，逾期仍未缴纳",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/025.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 114,
+        "row_end": 116,
+        "excel_rows": [
+          114,
+          115,
+          116
+        ],
+        "range": "A114:G116",
+        "merge_ranges": [
+          "A114:A116",
+          "B114:B116",
+          "C114:C116",
+          "D114:D116"
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "扣缴义务人应扣未扣、应收而不收税款",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/026.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 117,
+        "row_end": 119,
+        "excel_rows": [
+          117,
+          118,
+          119
+        ],
+        "range": "A117:G119",
+        "merge_ranges": [
+          "A117:A119",
+          "B117:B119",
+          "C117:C119",
+          "D117:D119"
+        ]
+      }
+    },
+    {
+      "id": 27,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "为纳税人、扣缴义务人非法提供银行账户、发票、证明或者其他方便，导致未缴、少缴税款或者骗取国家出口退税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/027.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 120,
+        "row_end": 123,
+        "excel_rows": [
+          120,
+          121,
+          122,
+          123
+        ],
+        "range": "A120:G123",
+        "merge_ranges": [
+          "A120:A123",
+          "B120:B123",
+          "C120:C123",
+          "D120:D123"
+        ]
+      }
+    },
+    {
+      "id": 28,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "纳税人拒绝代扣、代收税款，扣缴义务人向税务机关报告后，税务机关直接向纳税人追缴税款、滞纳金，纳税人拒不缴纳",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/028.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 124,
+        "row_end": 126,
+        "excel_rows": [
+          124,
+          125,
+          126
+        ],
+        "range": "A124:G126",
+        "merge_ranges": [
+          "A124:A126",
+          "B124:B126",
+          "C124:C126",
+          "D124:D126"
+        ]
+      }
+    },
+    {
+      "id": 29,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "税务代理人违反税收法律、行政法规，造成纳税人未缴或者少缴税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/029.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 127,
+        "row_end": 130,
+        "excel_rows": [
+          127,
+          128,
+          129,
+          130
+        ],
+        "range": "A127:G130",
+        "merge_ranges": [
+          "A127:A130",
+          "B127:B130",
+          "C127:C130",
+          "D127:D130"
+        ]
+      }
+    },
+    {
+      "id": 30,
+      "category": "四、违反税（费）款征收管理类",
+      "title": "用人单位在规定期限内不缴或者少缴社会保险费的，经税务机关责令限期缴纳，逾期仍未缴纳",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/030.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 131,
+        "row_end": 133,
+        "excel_rows": [
+          131,
+          132,
+          133
+        ],
+        "range": "A131:G133",
+        "merge_ranges": [
+          "A131:A133",
+          "B131:B133",
+          "C131:C133",
+          "D131:D133"
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "category": "五、违反税务检查管理类",
+      "title": "纳税人、扣缴义务人逃避、拒绝或者以其他方式阻挠税务机关检查",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/031.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 134,
+        "row_end": 137,
+        "excel_rows": [
+          134,
+          135,
+          136,
+          137
+        ],
+        "range": "A134:G137",
+        "merge_ranges": [
+          "A134:A137",
+          "B134:B137",
+          "C134:C137",
+          "D134:D137"
+        ]
+      }
+    },
+    {
+      "id": 32,
+      "category": "五、违反税务检查管理类",
+      "title": "纳税人、扣缴义务人的开户银行或者其他金融机构拒绝接受税务机关依法检查纳税人、扣缴义务人存款账户，或者拒绝执行税务机关作出的冻结存款或者扣缴税款的决定，或者在接到税务机关的书面通知后帮助纳税人、扣缴义务人转移存款，造成税款流失",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/032.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 138,
+        "row_end": 141,
+        "excel_rows": [
+          138,
+          139,
+          140,
+          141
+        ],
+        "range": "A138:G141",
+        "merge_ranges": [
+          "A138:A141",
+          "B138:B141",
+          "C138:C141",
+          "D138:D141"
+        ]
+      }
+    },
+    {
+      "id": 33,
+      "category": "五、违反税务检查管理类",
+      "title": "税务机关依法到车站、码头、机场、邮政企业及其分支机构检查纳税人有关情况时，有关单位拒绝",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/033.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 142,
+        "row_end": 145,
+        "excel_rows": [
+          142,
+          143,
+          144,
+          145
+        ],
+        "range": "A142:G145",
+        "merge_ranges": [
+          "A142:A145",
+          "B142:B145",
+          "C142:C145",
+          "D142:D145"
+        ]
+      }
+    },
+    {
+      "id": 34,
+      "category": "六、违反发票及票证管理类",
+      "title": "应当开具而未开具发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/034.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 146,
+        "row_end": 149,
+        "excel_rows": [
+          146,
+          147,
+          148,
+          149
+        ],
+        "range": "A146:G149",
+        "merge_ranges": [
+          "A146:A149",
+          "B146:B149",
+          "C146:C149",
+          "D146:D149"
+        ]
+      }
+    },
+    {
+      "id": 35,
+      "category": "六、违反发票及票证管理类",
+      "title": "未按照规定的时限、顺序、栏目，全部联次一次性开具发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/035.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 150,
+        "row_end": 153,
+        "excel_rows": [
+          150,
+          151,
+          152,
+          153
+        ],
+        "range": "A150:G153",
+        "merge_ranges": [
+          "A150:A153",
+          "B150:B153",
+          "C150:C153",
+          "D150:D153"
+        ]
+      }
+    },
+    {
+      "id": 36,
+      "category": "六、违反发票及票证管理类",
+      "title": "未加盖发票专用章",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/036.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 154,
+        "row_end": 158,
+        "excel_rows": [
+          154,
+          155,
+          156,
+          157,
+          158
+        ],
+        "range": "A154:G158",
+        "merge_ranges": [
+          "A154:A158",
+          "B154:B158",
+          "C154:C158",
+          "D154:D158"
+        ]
+      }
+    },
+    {
+      "id": 37,
+      "category": "六、违反发票及票证管理类",
+      "title": "使用税控装置开具发票，未按期向主管税务机关报送开具发票的数据",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/037.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 159,
+        "row_end": 163,
+        "excel_rows": [
+          159,
+          160,
+          161,
+          162,
+          163
+        ],
+        "range": "A159:G163",
+        "merge_ranges": [
+          "A159:A163",
+          "B159:B163",
+          "C159:C163",
+          "D159:D163"
+        ]
+      }
+    },
+    {
+      "id": 38,
+      "category": "六、违反发票及票证管理类",
+      "title": "使用非税控电子器具开具发票，未将非税控电子器具使用的软件程序说明资料报主管税务机关备案",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/038.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 164,
+        "row_end": 168,
+        "excel_rows": [
+          164,
+          165,
+          166,
+          167,
+          168
+        ],
+        "range": "A164:G168",
+        "merge_ranges": [
+          "A164:A168",
+          "B164:B168",
+          "C164:C168",
+          "D164:D168"
+        ]
+      }
+    },
+    {
+      "id": 39,
+      "category": "六、违反发票及票证管理类",
+      "title": "使用非税控电子器具开具发票，未按照规定保存、报送开具发票的数据",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/039.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 169,
+        "row_end": 172,
+        "excel_rows": [
+          169,
+          170,
+          171,
+          172
+        ],
+        "range": "A169:G172",
+        "merge_ranges": [
+          "A169:A172",
+          "B169:B172",
+          "C169:C172",
+          "D169:D172"
+        ]
+      }
+    },
+    {
+      "id": 40,
+      "category": "六、违反发票及票证管理类",
+      "title": "拆本使用发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/040.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 173,
+        "row_end": 176,
+        "excel_rows": [
+          173,
+          174,
+          175,
+          176
+        ],
+        "range": "A173:G176",
+        "merge_ranges": [
+          "A173:A176",
+          "B173:B176",
+          "C173:C176",
+          "D173:D176"
+        ]
+      }
+    },
+    {
+      "id": 41,
+      "category": "六、违反发票及票证管理类",
+      "title": "扩大发票使用范围",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/041.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 177,
+        "row_end": 180,
+        "excel_rows": [
+          177,
+          178,
+          179,
+          180
+        ],
+        "range": "A177:G180",
+        "merge_ranges": [
+          "A177:A180",
+          "B177:B180",
+          "C177:C180",
+          "D177:D180"
+        ]
+      }
+    },
+    {
+      "id": 42,
+      "category": "六、违反发票及票证管理类",
+      "title": "以其他凭证代替发票使用",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/042.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 181,
+        "row_end": 185,
+        "excel_rows": [
+          181,
+          182,
+          183,
+          184,
+          185
+        ],
+        "range": "A181:G185",
+        "merge_ranges": [
+          "A181:A185",
+          "B181:B185",
+          "C181:C185",
+          "D181:D185"
+        ]
+      }
+    },
+    {
+      "id": 43,
+      "category": "六、违反发票及票证管理类",
+      "title": "跨规定区域开具发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/043.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 186,
+        "row_end": 189,
+        "excel_rows": [
+          186,
+          187,
+          188,
+          189
+        ],
+        "range": "A186:G189",
+        "merge_ranges": [
+          "A186:A189",
+          "B186:B189",
+          "C186:C189",
+          "D186:D189"
+        ]
+      }
+    },
+    {
+      "id": 44,
+      "category": "六、违反发票及票证管理类",
+      "title": "未按照规定缴销发票",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/044.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 190,
+        "row_end": 194,
+        "excel_rows": [
+          190,
+          191,
+          192,
+          193,
+          194
+        ],
+        "range": "A190:G194",
+        "merge_ranges": [
+          "A190:A194",
+          "B190:B194",
+          "C190:C194",
+          "D190:D194"
+        ]
+      }
+    },
+    {
+      "id": 45,
+      "category": "六、违反发票及票证管理类",
+      "title": "未按照规定存放和保管发票",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/045.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 195,
+        "row_end": 199,
+        "excel_rows": [
+          195,
+          196,
+          197,
+          198,
+          199
+        ],
+        "range": "A195:G199",
+        "merge_ranges": [
+          "A195:A199",
+          "B195:B199",
+          "C195:C199",
+          "D195:D199"
+        ]
+      }
+    },
+    {
+      "id": 46,
+      "category": "六、违反发票及票证管理类",
+      "title": "跨规定的使用区域携带、邮寄、运输空白发票，以及携带、邮寄或者运输空白发票出入境",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/046.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 200,
+        "row_end": 203,
+        "excel_rows": [
+          200,
+          201,
+          202,
+          203
+        ],
+        "range": "A200:G203",
+        "merge_ranges": [
+          "A200:A203",
+          "B200:B203",
+          "C200:C203",
+          "D200:D203"
+        ]
+      }
+    },
+    {
+      "id": 47,
+      "category": "六、违反发票及票证管理类",
+      "title": "丢失发票",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/047.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 204,
+        "row_end": 208,
+        "excel_rows": [
+          204,
+          205,
+          206,
+          207,
+          208
+        ],
+        "range": "A204:G208",
+        "merge_ranges": [
+          "A204:A208",
+          "B204:B208",
+          "C204:C208",
+          "D204:D208"
+        ]
+      }
+    },
+    {
+      "id": 48,
+      "category": "六、违反发票及票证管理类",
+      "title": "擅自损毁发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/048.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 209,
+        "row_end": 212,
+        "excel_rows": [
+          209,
+          210,
+          211,
+          212
+        ],
+        "range": "A209:G212",
+        "merge_ranges": [
+          "A209:A212",
+          "B209:B212",
+          "C209:C212",
+          "D209:D212"
+        ]
+      }
+    },
+    {
+      "id": 49,
+      "category": "六、违反发票及票证管理类",
+      "title": "虚开发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/049.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 213,
+        "row_end": 216,
+        "excel_rows": [
+          213,
+          214,
+          215,
+          216
+        ],
+        "range": "A213:G216",
+        "merge_ranges": [
+          "A213:A216",
+          "B213:B216",
+          "C213:C216",
+          "D213:D216"
+        ]
+      }
+    },
+    {
+      "id": 50,
+      "category": "六、违反发票及票证管理类",
+      "title": "非法代开发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/050.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 217,
+        "row_end": 220,
+        "excel_rows": [
+          217,
+          218,
+          219,
+          220
+        ],
+        "range": "A217:G220",
+        "merge_ranges": [
+          "A217:A220",
+          "B217:B220",
+          "C217:C220",
+          "D217:D220"
+        ]
+      }
+    },
+    {
+      "id": 51,
+      "category": "六、违反发票及票证管理类",
+      "title": "私自印制、伪造、变造发票，窃取、截留、篡改、出售、泄露发票数据",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/051.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 221,
+        "row_end": 224,
+        "excel_rows": [
+          221,
+          222,
+          223,
+          224
+        ],
+        "range": "A221:G224",
+        "merge_ranges": [
+          "A221:A224",
+          "B221:B224",
+          "C221:C224",
+          "D221:D224"
+        ]
+      }
+    },
+    {
+      "id": 52,
+      "category": "六、违反发票及票证管理类",
+      "title": "非法制造发票防伪专用品，伪造发票监制章",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/052.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 225,
+        "row_end": 228,
+        "excel_rows": [
+          225,
+          226,
+          227,
+          228
+        ],
+        "range": "A225:G228",
+        "merge_ranges": [
+          "A225:A228",
+          "B225:B228",
+          "C225:C228",
+          "D225:D228"
+        ]
+      }
+    },
+    {
+      "id": 53,
+      "category": "六、违反发票及票证管理类",
+      "title": "转借、转让、介绍他人转让发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/053.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 229,
+        "row_end": 232,
+        "excel_rows": [
+          229,
+          230,
+          231,
+          232
+        ],
+        "range": "A229:G232",
+        "merge_ranges": [
+          "A229:A232",
+          "B229:B232",
+          "C229:C232",
+          "D229:D232"
+        ]
+      }
+    },
+    {
+      "id": 54,
+      "category": "六、违反发票及票证管理类",
+      "title": "转借、转让、介绍他人转让发票监制章和发票防伪专用品",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/054.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 233,
+        "row_end": 236,
+        "excel_rows": [
+          233,
+          234,
+          235,
+          236
+        ],
+        "range": "A233:G236",
+        "merge_ranges": [
+          "A233:A236",
+          "B233:B236",
+          "C233:C236",
+          "D233:D236"
+        ]
+      }
+    },
+    {
+      "id": 55,
+      "category": "六、违反发票及票证管理类",
+      "title": "知道或者应当知道是私自印制、伪造、变造、非法取得或者废止的发票而受让、开具、存放、携带、邮寄、运输",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/055.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 237,
+        "row_end": 240,
+        "excel_rows": [
+          237,
+          238,
+          239,
+          240
+        ],
+        "range": "A237:G240",
+        "merge_ranges": [
+          "A237:A240",
+          "B237:B240",
+          "C237:C240",
+          "D237:D240"
+        ]
+      }
+    },
+    {
+      "id": 56,
+      "category": "六、违反发票及票证管理类",
+      "title": "非法印制发票",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/056.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 241,
+        "row_end": 244,
+        "excel_rows": [
+          241,
+          242,
+          243,
+          244
+        ],
+        "range": "A241:G244",
+        "merge_ranges": [
+          "A241:A244",
+          "B241:B244",
+          "C241:C244",
+          "D241:D244"
+        ]
+      }
+    },
+    {
+      "id": 57,
+      "category": "六、违反发票及票证管理类",
+      "title": "违反发票管理法规，导致其他单位或者个人未缴、少缴或者骗取税款",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/057.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 245,
+        "row_end": 248,
+        "excel_rows": [
+          245,
+          246,
+          247,
+          248
+        ],
+        "range": "A245:G248",
+        "merge_ranges": [
+          "A245:A248",
+          "B245:B248",
+          "C245:C248",
+          "D245:D248"
+        ]
+      }
+    },
+    {
+      "id": 58,
+      "category": "六、违反发票及票证管理类",
+      "title": "扣缴义务人未按规定开具税收票证\n",
+      "tier_count": 5,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/058.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 249,
+        "row_end": 253,
+        "excel_rows": [
+          249,
+          250,
+          251,
+          252,
+          253
+        ],
+        "range": "A249:G253",
+        "merge_ranges": [
+          "A249:A253",
+          "B249:B253",
+          "C249:C253",
+          "D249:D253"
+        ]
+      }
+    },
+    {
+      "id": 59,
+      "category": "六、违反发票及票证管理类",
+      "title": "自行填开税收票证的纳税人违反税收票证管理办法及相关规定",
+      "tier_count": 1,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/059.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 254,
+        "row_end": 254,
+        "excel_rows": [
+          254
+        ],
+        "range": "A254:G254",
+        "merge_ranges": []
+      }
+    },
+    {
+      "id": 60,
+      "category": "七、违反税务纳税担保管理类",
+      "title": "纳税人、纳税担保人、扣缴义务人采取欺骗、隐瞒等手段提供担保",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/060.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 255,
+        "row_end": 258,
+        "excel_rows": [
+          255,
+          256,
+          257,
+          258
+        ],
+        "range": "A255:G258",
+        "merge_ranges": [
+          "A255:A258",
+          "B255:B258",
+          "C255:C258",
+          "D255:D258"
+        ]
+      }
+    },
+    {
+      "id": 61,
+      "category": "七、违反税务纳税担保管理类",
+      "title": "非法为纳税人、纳税担保人实施虚假纳税担保提供方便",
+      "tier_count": 4,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/061.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 259,
+        "row_end": 262,
+        "excel_rows": [
+          259,
+          260,
+          261,
+          262
+        ],
+        "range": "A259:G262",
+        "merge_ranges": [
+          "A259:A262",
+          "B259:B262",
+          "C259:C262",
+          "D259:D262"
+        ]
+      }
+    },
+    {
+      "id": 62,
+      "category": "七、违反税务纳税担保管理类",
+      "title": "纳税人采取欺骗、隐瞒等手段提供担保，造成应缴税款损失",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/062.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 263,
+        "row_end": 265,
+        "excel_rows": [
+          263,
+          264,
+          265
+        ],
+        "range": "A263:G265",
+        "merge_ranges": [
+          "A263:A265",
+          "B263:B265",
+          "C263:C265",
+          "D263:D265"
+        ]
+      }
+    },
+    {
+      "id": 63,
+      "category": "八、违反涉税专业服务管理类",
+      "title": "提供涉税专业服务的机构及人员违反涉税专业服务日常管理规定",
+      "tier_count": 2,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/063.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 266,
+        "row_end": 267,
+        "excel_rows": [
+          266,
+          267
+        ],
+        "range": "A266:G267",
+        "merge_ranges": [
+          "A266:A267",
+          "B266:B267",
+          "C266:C267",
+          "D266:D267"
+        ]
+      }
+    },
+    {
+      "id": 64,
+      "category": "八、违反涉税专业服务管理类",
+      "title": "涉税专业服务机构及涉税服务人员扰乱税收秩序，造成委托人未缴少缴税款或者骗取税收优惠",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/064.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 268,
+        "row_end": 270,
+        "excel_rows": [
+          268,
+          269,
+          270
+        ],
+        "range": "A268:G270",
+        "merge_ranges": [
+          "A268:A270",
+          "B268:B270",
+          "C268:C270",
+          "D268:D270"
+        ]
+      }
+    },
+    {
+      "id": 65,
+      "category": "八、违反涉税专业服务管理类",
+      "title": "涉税专业服务机构及涉税服务人员其他扰乱税收秩序等行为",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/065.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 271,
+        "row_end": 273,
+        "excel_rows": [
+          271,
+          272,
+          273
+        ],
+        "range": "A271:G273",
+        "merge_ranges": [
+          "A271:A273",
+          "B271:B273",
+          "C271:C273",
+          "D271:D273"
+        ]
+      }
+    },
+    {
+      "id": 66,
+      "category": "九、违反涉税信息报送类",
+      "title": "互联网平台企业未按规定报送涉税信息",
+      "tier_count": 3,
+      "supplementary_rule_count": 0,
+      "reference": "references/items/066.md",
+      "source": {
+        "file": "sources/original-upload-2026-benchmark.xls",
+        "sheet": "Sheet1",
+        "row_start": 274,
+        "row_end": 276,
+        "excel_rows": [
+          274,
+          275,
+          276
+        ],
+        "range": "A274:G276",
+        "merge_ranges": [
+          "A274:A276",
+          "B274:B276",
+          "C274:C276",
+          "D274:D276"
+        ]
+      }
+    }
+  ]
+}
