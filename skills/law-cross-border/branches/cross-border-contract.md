@@ -19,3 +19,6 @@
 
 - [涉外技术与商事合同谈判指引](../references/us-common-law/tech-contract-negotiation.md)：SaaS／云服务／B2B 技术合同的三档条款立场矩阵（责任上限、IP、赔偿、SLA、付款、保证）、异议应对与条件式让步路线图。
 - [跨法域单向保密协议逐条审查指南（One-Way NDA）](../references/us-common-law/cross-border-nda-review.md)：单向 NDA 范围门禁、7 大红旗快速分诊、接收方/披露方双视角逐条修改诉求、默认审批责任人及 M&A/VC 变体提醒。
+- [多合同批量矩阵提取与条款对比指南（Tabular Review）](../references/us-common-law/tabular-contract-review.md)：大批量境外 PDF/DOCX 合同条款提取、无引注不入表硬规则与脚本化导出带超链接/批注的 Excel 矩阵（配套脚本 [tabular_matrix_exporter.py](../scripts/tabular_matrix_exporter.py)）。
+- [跨境供应商协议齐套与续约核查指南（Vendor Check）](../references/us-common-law/vendor-agreement-audit.md)：MSA/DPA/SOW/SLA/保单六大协议齐套缺口分析、自动续约 Opt-out 红线日预警与过期存续义务排查（配套脚本 [vendor_renewal_tracker.py](../scripts/vendor_renewal_tracker.py)）。
+- [海外网站与 SaaS 服务条款起草指南（Terms of Service）](../references/us-common-law/overseas-terms-of-service.md)：十大必备英文条款骨架、Clickwrap 缔约证据、自动续费合规、ALL CAPS 免责呈现与欧盟/英国消费者强制法例外。

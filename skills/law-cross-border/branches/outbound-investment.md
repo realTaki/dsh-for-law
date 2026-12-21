@@ -14,4 +14,8 @@
 - 尽调清单、红旗报告、架构比较表与交易进度矩阵落本地文件后用 `present` 交付；对话区只列关键审批障碍、核心风险点与待确认事项。
 - 涉及境外公司法、税法及当地监管备案口径时，明确标明须由当地执业律师与税务师复核。
 
-> 后续从 `references/` 迁入的境外尽调数据室（Due Diligence Dataroom）、跨境并购与单一海外法域指南将挂载至 `../references/` 并在本分支建立按需索引。
+## 已挂载专项指南与工具（按需读取）
+
+- [跨境投融资与并购尽调数据室审计指南](../references/outbound-investment/ma-dataroom-audit.md)：国际机构标准九大目录（01 Corporate – 09 Business）、SAFE/Series A/M&A 分阶段必备清单、十大交易阻断级红旗（IP Assignment / 409A / Change of Control / Copyleft）与就绪度评分模型。
+- [多合同批量矩阵提取与条款对比指南](../references/us-common-law/tabular-contract-review.md)：跨境并购大批量英文合同条款抽查与带精确页码/原文摘录的 Excel 矩阵导出方法。
+- [尽调数据室缺口扫描与就绪度评分脚本](../scripts/dataroom_readiness_scorer.py)：支持扫描本地 DataRoom 目录或 JSON 清单，按标准化 100% 权重自动输出缺口报告与 Deal-Stopper 清单。
