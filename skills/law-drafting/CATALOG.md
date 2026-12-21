@@ -4,11 +4,11 @@
 
 这是唯一的选型索引，按「普通／要素式 → 分组 → 具体文书」组织。**「怎么写」与「模板」各自为空即未收录**，不影响使用[通用起草与复核](workflow/COMMON.md)。分组指南也仅在有链接时读取。新增资源的位置和登记规则见[资源维护约定](RESOURCE-LAYOUT.md)。源表文书保留原名，套件增补项单独注明。
 
-## 普通文书（25 项）
+## 普通文书（26 项）
 
-来源称「智能文书」；说明文字写 26 种，但表中只有 24 项，套件另补 1 项软件著作权登记材料。CLI 帮助举例中的「自由起草」不在源表，不另列为模板类别。
+来源称「智能文书」；说明文字写 26 种，但表中只有 24 项，套件另补 1 项软件著作权登记材料及 1 项交通事故赔偿协议书。CLI 帮助举例中的「自由起草」不在源表，不另列为模板类别。
 
-### 合同与协议（6 项）
+### 合同与协议（7 项）
 
 | 文书名称 | 怎么写 | 模板 |
 | --- | --- | --- |
@@ -18,6 +18,7 @@
 | 股权转让协议 | [股权转让协议起草指南](documents/ordinary/contracts/equity-transfer/GUIDE.md) | [股权转让协议模板（非官方·适配2024新公司法）](documents/ordinary/contracts/equity-transfer/TEMPLATE.md) / [Word 模板](documents/ordinary/contracts/equity-transfer/TEMPLATE.docx) |
 | 技术开发/委托服务合同 | [技术开发合同起草指南](documents/ordinary/contracts/tech-development/GUIDE.md) | [技术开发（委托）合同示范文本（科技部）](documents/ordinary/contracts/tech-development/TEMPLATE.md) / [Word 官方原版](documents/ordinary/contracts/tech-development/TEMPLATE.docx) |
 | 城镇房屋租赁合同 | [城镇房屋租赁合同起草指南](documents/ordinary/contracts/housing-lease/GUIDE.md) | [城镇房屋租赁合同示范文本（市场监管总局2025版）](documents/ordinary/contracts/housing-lease/TEMPLATE.md) / [Word 官方原版](documents/ordinary/contracts/housing-lease/TEMPLATE.docx) |
+| 交通事故赔偿协议书（套件增补） | [交通事故赔偿协议书起草指南](documents/ordinary/contracts/traffic-accident-settlement/GUIDE.md) | [交通事故赔偿协议书模板（非官方）](documents/ordinary/contracts/traffic-accident-settlement/TEMPLATE.md) / [Word 模板](documents/ordinary/contracts/traffic-accident-settlement/TEMPLATE.docx) |
 
 ### 民事诉讼（8 项）
 

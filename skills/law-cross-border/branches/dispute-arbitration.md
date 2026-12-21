@@ -12,6 +12,7 @@
 ## 专项工作流与工具
 
 - **普通法系证据开示与证人质询（Relativity Deposition）**：处理对手方开示的 Relativity PDF 证据包、逐页提取右下角 Document ID（双编号取小值规则）并起草按 DocID 升序分组、逐题附 `Reason` 与 `Verbatim Quote` 的质询提纲，读[Relativity 证人质询工作流](../references/dispute-arbitration/deposition-question-builder.md)，配套[质询提纲模板](../templates/deposition-outline-template.md) / [Word](../templates/deposition-outline-template.docx)、`../scripts/extract_relativity_pages.py` 与 `../scripts/validate_deposition_outline.py`。
+- **美国传票（Subpoena）实务操作与应对（FRCP Rule 45 / FRCrP Rule 17）**：涉及美国联邦/州法院传票签发、100 英里地理限制与证人费/里程费预付、收到传票后的 Litigation Hold 与 5 字段 Privilege Log、FRCP 45(d)(3) 强制/裁量撤销与 AEO 保护令及 4 套全流程核查清单，读[美国传票实务操作与应对指南](../references/dispute-arbitration/us-subpoena-guide.md)。
 
 ## 交付与边界
 
